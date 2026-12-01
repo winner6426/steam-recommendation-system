@@ -1,0 +1,11 @@
+# Validation-only pilot, round 3 (scripts/pilot_trials.py --epochs 3). Not a result table.
+# Round 2: MF beat Popularity (Adagrad 0.03 best for both objectives) but Hybrid collapsed
+# (NDCG@10 <= 0.00101). Inspected Hybrid top lists were mostly games with no train review, which are
+# scored by the content branch alone. Only id_dropout changes here (Hybrid-only knob, 0.1 in
+# round 2); optimizer, lr, sampler and budget match the round 2 Adagrad 0.03 trials.
+architecture: hybrid
+trials:
+  - {name: hybrid-bce-adagrad-0p03-drop0p5, objective: bce, id_dropout: 0.5, optimizer: adagrad, learning_rate: 0.03}
+  - {name: hybrid-bce-adagrad-0p03-drop0p8, objective: bce, id_dropout: 0.8, optimizer: adagrad, learning_rate: 0.03}
+  - {name: hybrid-bpr-adagrad-0p03-drop0p5, objective: bpr, id_dropout: 0.5, optimizer: adagrad, learning_rate: 0.03}
+  - {name: hybrid-bpr-adagrad-0p03-drop0p8, objective: bpr, id_dropout: 0.8, optimizer: adagrad, learning_rate: 0.03}

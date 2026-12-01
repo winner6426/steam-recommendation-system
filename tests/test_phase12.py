@@ -4,11 +4,13 @@ Odd users like "space shooter" games (1-10), even users like "farm puzzle" games
 Game 10 has no train review (unseen at T1) but has text; game 21 is released after T1.
 """
 
+import csv
 import gc
 import math
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import torch
@@ -20,6 +22,7 @@ from steamrec.features.content import build_content
 from steamrec.losses.objectives import bpr, weighted_bce
 from steamrec.models.hybrid import Hybrid
 from steamrec.models.matrix_factorization import MF
+from steamrec.training import engine, suite
 from steamrec.training.engine import fit
 from steamrec.training.suite import run_test, run_validation, trials_from
 
@@ -96,6 +99,19 @@ class PhaseOneTwoTests(unittest.TestCase):
         self.assertTrue(torch.all(MF(self.val, 8).item_vectors(unseen) == 0))
         hybrid = Hybrid(self.val, 8).eval()
         self.assertTrue(torch.any(hybrid.item_vectors(unseen) != 0))
+        # unseen_weight scales only games without train reviews; every other vector is unchanged.
+        items = torch.arange(len(self.val.items["embedding_idx"]))
+        is_unseen = hybrid.item_lookup[items] == 0
+        full = hybrid.item_vectors(items)
+        for weight in (0.0, 0.3):
+            scaled = Hybrid(self.val, 8, unseen_weight=weight).eval()
+            scaled.load_state_dict(hybrid.state_dict())
+            for training in (False, True):  # same rule in training and scoring
+                vectors = scaled.train(training).item_vectors(items)
+                self.assertTrue(torch.allclose(vectors[is_unseen], full[is_unseen] * weight))
+                self.assertTrue(torch.equal(vectors[~is_unseen], full[~is_unseen]))
+        with self.assertRaises(ValueError):
+            Hybrid(self.val, 8, unseen_weight=1.5)
 
     def test_training_learns_taste_groups(self):
         trial = {"name": "mf-bpr-learn", "architecture": "mf", "objective": "bpr"}
@@ -131,6 +147,101 @@ class PhaseOneTwoTests(unittest.TestCase):
             run_test(self.test_dir, self.val_dir, changed, trials, "guard")
         self.assertEqual(read_json(Path(self.config["paths"]["reports"]) / "guard" / "locked.json")["scope"],
                          "smoke")
+
+    def interrupted(self, stop_at):
+        """Patch train_epoch to crash when its Nth call starts, as a killed job would."""
+        calls, real = [], engine.train_epoch
+
+        def train(*args, **kwargs):
+            calls.append(1)
+            if len(calls) == stop_at:
+                raise KeyboardInterrupt
+            return real(*args, **kwargs)
+        return mock.patch.object(engine, "train_epoch", train)
+
+    def test_resumed_training_equals_uninterrupted(self):
+        root = Path(self.tmp.name) / "resume-fit"
+        trial = {"name": "hy", "architecture": "hybrid", "objective": "bpr", "id_dropout": 0.5,
+                 "unseen_weight": 0.3, "optimizer": "adagrad", "learning_rate": 0.1,
+                 "projection_learning_rate": 0.01}
+        whole, _ = fit(self.val, trial, self.config, root / "whole", 3, validate=False)
+        state = root / "hy.resume.pt"
+        with self.interrupted(3), self.assertRaises(KeyboardInterrupt):
+            fit(self.val, trial, self.config, root / "part", 3, validate=False, resume=state)
+        (root / "part" / "epoch-002.json").unlink()  # crash between saving the state and the report
+        model, reports = fit(self.val, trial, self.config, root / "part", 3, validate=False, resume=state)
+        self.assertEqual([r["epoch"] for r in reports], [1, 2, 3])
+        self.assertEqual(len(list((root / "part").glob("epoch-*.json"))), 3)
+        for (name, a), (_, b) in zip(whole.state_dict().items(), model.state_dict().items()):
+            self.assertTrue(torch.equal(a, b), name)
+        with self.assertRaises(ValueError):  # another trial must not continue from this state
+            fit(self.val, {**trial, "learning_rate": 0.2}, self.config, root / "other", 3,
+                validate=False, resume=state)
+        state.unlink()
+        with self.assertRaises(ValueError):  # reports without their state cannot be continued
+            fit(self.val, trial, self.config, root / "part", 3, validate=False, resume=state)
+
+    def test_suite_resumes_and_never_repeats_a_test_evaluation(self):
+        trials = trials_from(["configs/mf.yaml", "configs/hybrid.yaml"])
+        run = "suite-resume"
+        with self.interrupted(4), self.assertRaises(KeyboardInterrupt):  # inside the second trial
+            run_validation(self.val_dir, self.config, trials, run, resume=True)
+        with self.assertRaises(FileExistsError):  # continuing must be asked for explicitly
+            run_validation(self.val_dir, self.config, trials, run)
+        changed = [{**trials[0], "learning_rate": 0.5}, *trials[1:]]
+        with self.assertRaises(ValueError):
+            run_validation(self.val_dir, self.config, changed, run, resume=True)
+        locked = run_validation(self.val_dir, self.config, trials, run, resume=True)
+        self.assertEqual(len(locked["selected"]), 5)
+        with self.assertRaises(FileExistsError):
+            run_validation(self.val_dir, self.config, trials, run, resume=True)
+
+        with mock.patch.object(suite, "evaluate", side_effect=[
+                suite.evaluate(self.val, None, self.config), KeyboardInterrupt]):
+            with self.assertRaises(KeyboardInterrupt):  # popularity is saved, the first model is not
+                run_test(self.test_dir, self.val_dir, self.config, trials, run,
+                         save_checkpoints=True, resume=True)
+        with mock.patch.object(suite, "evaluate", wraps=suite.evaluate) as spy:
+            comparison = run_test(self.test_dir, self.val_dir, self.config, trials, run,
+                                  save_checkpoints=True, resume=True)
+        self.assertEqual(spy.call_count, 4)  # the four trained models only
+        self.assertEqual(len(comparison["rows"]), 5)
+        checkpoints = Path(self.config["paths"]["checkpoints"]) / run
+        self.assertEqual(len(list((checkpoints / "test").glob("*.pt"))), 4)
+        self.assertEqual(list(checkpoints.rglob("*.resume.pt*")), [])  # temporary states are cleaned up
+
+    def test_simulated_cold_games_are_hidden_but_evaluated(self):
+        hidden_app = 5
+        directory = build_snapshot(self.config, "cold", "validation", [hidden_app])
+        build_content(directory, self.config)
+        snapshot = Snapshot(directory)
+        try:
+            game = int(np.flatnonzero(snapshot.items["app_id"] == hidden_app)[0])
+            self.assertTrue(snapshot.items["cold"][game])
+            self.assertEqual(int(snapshot.items["embedding_idx"][game]), 0)
+            self.assertGreater(snapshot.manifest["stats"]["hidden_rows"], 0)
+            self.assertIn(game, snapshot.candidates)
+            data = engine.TrainData(snapshot)
+            self.assertNotIn(game, data.items)
+            sampler = engine.NegativeSampler(snapshot, self.config["sampler"], 1)
+            users, items = data.users[data.labels], data.items[data.labels]
+            ids, weights = sampler.batch(users, items, 1)
+            self.assertNotIn(game, ids[weights > 0])
+            row = {"model": "popularity", "trial": None, "epoch": 0,
+                   "evaluation": suite.evaluate(snapshot, None, self.config)}
+            group = row["evaluation"]["groups"]["simulated_cold_item"]
+            self.assertGreater(group["targets"], 0)
+            table = Path(self.tmp.name) / "cold.csv"
+            suite.write_table(table, [row])
+            suite.write_table(table, [row])  # identical content is accepted on resume
+            with table.open(encoding="utf-8", newline="") as handle:
+                saved = next(csv.DictReader(handle))
+            self.assertEqual(int(saved["simulated_cold_item_targets"]), group["targets"])
+            self.assertEqual(float(saved["simulated_cold_item_Recall@10"]), group["Recall@10"])
+            with self.assertRaises(FileExistsError):
+                suite.write_table(table, [{**row, "epoch": 1}])
+        finally:
+            snapshot.close()
 
     def test_suite_requires_hybrid_bpr_control(self):
         with self.assertRaises(ValueError):

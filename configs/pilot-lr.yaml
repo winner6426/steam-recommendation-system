@@ -1,0 +1,18 @@
+# Validation-only pilot (scripts/pilot_trials.py): pick optimizer + learning rate for the
+# locked Phase 1-2 run. Not a result table. Whatever wins is then used by EVERY family
+# (MF/Hybrid x BCE/BPR) so the comparison stays fair.
+#
+# Why these values: the loss is a batch mean and scores are divided by sqrt(d), so with plain
+# SGD each embedding row moves ~lr * 4e-6 per visit (BPR, ~870 positives/batch) and most users
+# are visited only ~3 times per epoch. lr 0.05 therefore barely moves them (smoke: loss stuck at
+# ln 2). SGD needs lr in the thousands; Adagrad's first step is ~lr per coordinate regardless.
+architecture: mf
+trials:
+  - {name: mf-bpr-sgd-0p05, objective: bpr, optimizer: sgd, learning_rate: 0.05}
+  - {name: mf-bpr-sgd-1000, objective: bpr, optimizer: sgd, learning_rate: 1000}
+  - {name: mf-bpr-adagrad-0p02, objective: bpr, optimizer: adagrad, learning_rate: 0.02}
+  - {name: mf-bpr-adagrad-0p1, objective: bpr, optimizer: adagrad, learning_rate: 0.1}
+  - {name: mf-bce-sgd-0p05, objective: bce, optimizer: sgd, learning_rate: 0.05}
+  - {name: mf-bce-sgd-5000, objective: bce, optimizer: sgd, learning_rate: 5000}
+  - {name: mf-bce-adagrad-0p02, objective: bce, optimizer: adagrad, learning_rate: 0.02}
+  - {name: mf-bce-adagrad-0p1, objective: bce, optimizer: adagrad, learning_rate: 0.1}

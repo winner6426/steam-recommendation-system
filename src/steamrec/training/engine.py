@@ -6,6 +6,10 @@ in batches of `batch_size`. Per batch:
   BPR: pair each True review with its sampled negatives (explicit False + unknown).
 Then backprop, clip, SGD step. After each epoch (validation stage) the full-catalog evaluator
 runs on all eligible users so the best epoch can be chosen.
+
+Negatives come from the precomputed cache (data/negatives.py, scripts/prepare_negatives.py)
+when one matches the snapshot/sampler/seed/epoch; otherwise the same keyed sampler runs on the
+fly. Both give identical negatives; the cache only removes the per-row Python sampling cost.
 """
 
 import math
@@ -14,9 +18,12 @@ from pathlib import Path
 import uuid
 
 import numpy as np
+import pyarrow.parquet as pq
 import torch
 
-from steamrec.common import digest, output_directory, record, runtime, training_seed
+from steamrec.common import (digest, output_directory, read_json, record, record_or_verify,
+                             runtime, training_seed)
+from steamrec.data import negatives
 from steamrec.data.sampling import NegativeSampler
 from steamrec.evaluation.ranking import evaluate
 from steamrec.losses.objectives import bpr, weighted_bce
@@ -36,13 +43,81 @@ def model_for(snapshot, trial, config):
     if trial["architecture"] == "mf":
         model = MF(snapshot, dimension)
     elif trial["architecture"] == "hybrid":
-        model = Hybrid(snapshot, dimension, trial.get("id_dropout", 0.0))
+        model = Hybrid(snapshot, dimension, trial.get("id_dropout", 0.0),
+                       trial.get("unseen_weight", 1.0))
     else:
         raise ValueError("Unknown model architecture")
     if trial["objective"] not in OBJECTIVES:
         raise ValueError(f"Objective not implemented for Phase 1-2: {trial['objective']}")
     model.objective = trial["objective"]
     return model
+
+
+OPTIMIZERS = {"sgd", "adagrad"}
+
+
+def check_trial(trial):
+    """Reject a bad trial before any expensive work (shared by the suite and the pilots)."""
+    if trial["objective"] not in OBJECTIVES:
+        raise ValueError(f"Unknown objective: {trial['objective']}")
+    if trial.get("optimizer", "sgd") not in OPTIMIZERS:
+        raise ValueError(f"Unknown optimizer: {trial['optimizer']}")
+    rate = trial.get("projection_learning_rate")
+    if rate is not None:
+        if trial["architecture"] != "hybrid":
+            raise ValueError("projection_learning_rate only applies to hybrid trials")
+        if isinstance(rate, bool) or not isinstance(rate, (int, float)) or not 0 < rate < math.inf:
+            raise ValueError("projection_learning_rate must be a positive number")
+
+
+def make_optimizer(model, trial, config):
+    """Trial key `optimizer` (default sgd, the original choice). Both accept sparse embedding grads.
+
+    Adagrad scales each row's step by its own gradient history, so rarely seen users (most of the
+    sparse matrix) still move while popular games do not explode; it keeps one extra float per weight.
+
+    Hybrid trial key `projection_learning_rate` (default: same lr) is for W alone. W is dense and
+    shared by every game, so it is updated in every batch while an embedding row moves only when seen.
+    """
+    check_trial(trial)
+    name = trial.get("optimizer", "sgd")
+    lr = setting(trial, config, "learning_rate")
+    parameters = model.parameters()
+    if trial.get("projection_learning_rate") is not None:
+        projection = list(model.projection.parameters())
+        own = {id(p) for p in projection}
+        parameters = [{"params": [p for p in model.parameters() if id(p) not in own]},
+                      {"params": projection, "lr": trial["projection_learning_rate"]}]
+    if name == "sgd":
+        return torch.optim.SGD(parameters, lr=lr)
+    if name == "adagrad":
+        return torch.optim.Adagrad(parameters, lr=lr, foreach=False)
+    raise ValueError(f"Unknown optimizer: {name}")
+
+
+@torch.no_grad()
+def item_vector_stats(snapshot, model):
+    """Size of the ID part V[i] and the content part W c_i over the candidate games.
+
+    Diagnostic only (never used for training or selection): shows whether one branch drowns
+    the other. `content_shared_ratio` near 1 means W c_i is almost the same vector for all games.
+    """
+    items = torch.as_tensor(snapshot.candidates, dtype=torch.long, device=model.item_lookup.device)
+    rows = model.item_lookup[items]
+    learned = rows != 0
+    stats = {"learned_games": int(learned.sum()), "unseen_games": int((~learned).sum())}
+
+    def mean_norm(vectors):
+        return float(vectors.norm(dim=1).mean()) if len(vectors) else 0.0
+
+    stats["id_norm_learned"] = mean_norm(model.ids(rows[learned]))
+    if hasattr(model, "projection"):
+        content = model.projection(model.content[items])
+        stats["content_norm_learned"] = mean_norm(content[learned])
+        stats["content_norm_unseen_used"] = mean_norm(content[~learned]) * model.unseen_weight
+        size = mean_norm(content)
+        stats["content_shared_ratio"] = float(content.mean(dim=0).norm()) / size if size else 0.0
+    return stats
 
 
 def training_identity(snapshot, trial, config):
@@ -77,16 +152,15 @@ def clip_gradients(parameters, limit):
         gradient.mul_(factor)
 
 
-def step_loss(model, batch, sampler, trial, config, epoch):
+def step_loss(model, batch, negative_ids, negative_weights, trial, config):
+    """negative_ids/weights: [positives in batch, width], aligned with the batch's True rows."""
     device = config["execution"]["device"]
     s = config["sampler"]
-    # Arrow-backed arrays may be read-only; copy before handing them to torch.
-    labels_np = np.array(batch["label"], dtype=bool)
-    all_users_np = np.array(batch["user_idx"], dtype=np.int64)
-    all_items_np = np.array(batch["item_idx"], dtype=np.int64)
+    labels_np = batch["label"]
+    all_users_np = batch["user_idx"]
+    all_items_np = batch["item_idx"]
     pos_users_np = all_users_np[labels_np]
     pos_items_np = all_items_np[labels_np]
-    negative_ids, negative_weights = sampler.batch(pos_users_np, pos_items_np, epoch)
     n = torch.as_tensor(negative_ids, dtype=torch.long, device=device)
     w = torch.as_tensor(negative_weights, dtype=torch.float32, device=device)
     pu = torch.as_tensor(pos_users_np, dtype=torch.long, device=device)
@@ -132,20 +206,62 @@ def step_loss(model, batch, sampler, trial, config, epoch):
     return loss, diagnostics
 
 
-def train_epoch(snapshot, model, optimizer, trial, config, epoch, max_batches=None, log_every=2000):
-    model.train()
-    sampler = NegativeSampler(snapshot, config["sampler"], training_seed(config))
-    sums = {"loss_sum": 0.0, "steps": 0, "review_rows": 0, "positive_rows": 0, "false_rows": 0,
-            "batches": 0, "pairs": 0, "positive_above_negative": 0, "seconds": 0.0}
-    started = time.perf_counter()
-    last_review = None
-    for batch in snapshot.train_batches(setting(trial, config, "batch_size")):
-        review_ids = batch["review_id"]
-        if np.any(np.diff(review_ids) <= 0) or (last_review is not None and review_ids[0] <= last_review):
+class TrainData:
+    """Every retained train review of a snapshot, in review_id order, held in RAM once per fit."""
+
+    def __init__(self, snapshot):
+        table = pq.read_table(snapshot.root / "train.parquet",
+                              columns=["user_idx", "item_idx", "label", "review_id"])
+        if table.num_rows != snapshot.manifest["stats"]["train_rows"]:
+            raise ValueError("Train Parquet row count disagrees with snapshot")
+        column = lambda name: table.column(name).to_numpy(zero_copy_only=False)
+        if np.any(np.diff(column("review_id")) <= 0):
             raise ValueError("Train reviews duplicated or out of order")
-        last_review = int(review_ids[-1])
+        self.users = column("user_idx").astype(np.int64)
+        self.items = column("item_idx").astype(np.int64)
+        self.labels = column("label").astype(bool)
+        self.rows = len(self.labels)
+
+
+def train_epoch(snapshot, model, optimizer, trial, config, epoch, max_batches=None, log_every=2000,
+                data=None):
+    model.train()
+    data = data if data is not None else TrainData(snapshot)
+    s = config["sampler"]
+    cached = negatives.load(snapshot, config, epoch)
+    if cached is None:
+        print(f"  [{trial['name']}] epoch {epoch}: no precomputed negatives, sampling on the fly "
+              "(slow; see scripts/prepare_negatives.py)", flush=True)
+        sampler = NegativeSampler(snapshot, s, training_seed(config))
+        sampler_stats = sampler.stats
+    else:
+        cached_ids, cached_kinds, _ = cached
+        weight_of = np.array([0.0, s["explicit_weight"], s["unknown_weight"]], dtype=np.float32)
+        sampler_stats = dict.fromkeys(("positive_rows", "explicit_draws", "unknown_draws",
+                                       "no_negative_rows", "short_negative_rows"), 0)
+    sums = {"loss_sum": 0.0, "steps": 0, "review_rows": 0, "positive_rows": 0, "false_rows": 0,
+            "batches": 0, "pairs": 0, "positive_above_negative": 0, "seconds": 0.0,
+            "negatives": "on-the-fly" if cached is None else "precomputed"}
+    started = time.perf_counter()
+    size = setting(trial, config, "batch_size")
+    positive_at = 0
+    for first in range(0, data.rows, size):
+        last = min(first + size, data.rows)
+        batch = {"user_idx": data.users[first:last], "item_idx": data.items[first:last],
+                 "label": data.labels[first:last]}
+        positives = int(np.count_nonzero(batch["label"]))
+        if cached is None:
+            negative_ids, negative_weights = sampler.batch(
+                batch["user_idx"][batch["label"]], batch["item_idx"][batch["label"]], epoch)
+        else:
+            negative_ids = cached_ids[positive_at:positive_at + positives]
+            kinds = cached_kinds[positive_at:positive_at + positives]
+            negative_weights = weight_of[kinds]
+            for key, value in negatives.stats_of(kinds, kinds.shape[1]).items():
+                sampler_stats[key] += value
+        positive_at += positives
         optimizer.zero_grad(set_to_none=True)
-        loss, diagnostics = step_loss(model, batch, sampler, trial, config, epoch)
+        loss, diagnostics = step_loss(model, batch, negative_ids, negative_weights, trial, config)
         if loss is not None:
             if not torch.isfinite(loss):
                 raise FloatingPointError("Non-finite training loss")
@@ -154,10 +270,9 @@ def train_epoch(snapshot, model, optimizer, trial, config, epoch, max_batches=No
             optimizer.step()
             sums["loss_sum"] += float(loss.detach())
             sums["steps"] += 1
-        positives = int(np.count_nonzero(batch["label"]))
-        sums["review_rows"] += len(review_ids)
+        sums["review_rows"] += last - first
         sums["positive_rows"] += positives
-        sums["false_rows"] += len(review_ids) - positives
+        sums["false_rows"] += last - first - positives
         sums["batches"] += 1
         for key, value in diagnostics.items():
             sums[key] += value
@@ -168,7 +283,7 @@ def train_epoch(snapshot, model, optimizer, trial, config, epoch, max_batches=No
         if max_batches is not None and sums["batches"] >= max_batches:
             break
     sums["seconds"] = time.perf_counter() - started
-    sums["sampler"] = dict(sampler.stats)
+    sums["sampler"] = dict(sampler_stats)
     sums["mean_loss"] = sums["loss_sum"] / max(1, sums["steps"])
     sums["positive_above_negative_rate"] = sums["positive_above_negative"] / max(1, sums["pairs"])
     return sums
@@ -181,25 +296,82 @@ def check_full_pass(snapshot, sums):
         raise ValueError("Training did not visit every retained True/False review")
 
 
-def fit(snapshot, trial, config, report_dir, epochs, validate=True, checkpoint=None, smoke=None):
+def finished_reports(snapshot, trial, config, report_dir, epochs, smoke=None):
+    """Reports of a trial that already completed all `epochs` (same identity/scope), else None."""
+    paths = [Path(report_dir) / f"epoch-{epoch:03d}.json" for epoch in range(1, epochs + 1)]
+    if not all(path.is_file() for path in paths):
+        return None
+    reports = [read_json(path) for path in paths]
+    identity = training_identity(snapshot, trial, config)
+    scope = "smoke" if smoke else snapshot.manifest["scope"]
+    if any(r["identity"] != identity or r["scope"] != scope for r in reports):
+        raise ValueError(f"Existing reports belong to a different run: {report_dir}")
+    return reports
+
+
+def save_resume_state(path, model, optimizer, reports, identity, epochs, smoke):
+    """Replace the epoch-boundary state atomically (needs room for the old and the new file)."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for stale in path.parent.glob(path.name + ".partial-*"):  # left by an interrupted save
+        stale.unlink()
+    state = {"version": 1, "identity": identity, "epochs": epochs, "smoke": smoke,
+             "reports": reports, "model": model.state_dict(), "optimizer": optimizer.state_dict(),
+             "cpu_rng": torch.get_rng_state(),
+             "cuda_rng": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else []}
+    partial = path.with_name(path.name + ".partial-" + uuid.uuid4().hex)
+    with partial.open("xb") as handle:
+        torch.save(state, handle)
+    partial.replace(path)
+
+
+def load_resume_state(path, model, optimizer, identity, epochs, smoke):
+    """Restore weights, optimizer and RNG (ID dropout); return the reports of the finished epochs."""
+    state = torch.load(path, map_location="cpu", weights_only=False)  # only files this pipeline wrote
+    if (state["identity"], state["epochs"], state["smoke"]) != (identity, epochs, smoke):
+        raise ValueError(f"Resume state belongs to a different run: {path}")
+    model.load_state_dict(state["model"])
+    optimizer.load_state_dict(state["optimizer"])
+    torch.set_rng_state(state["cpu_rng"])
+    if state["cuda_rng"] and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all(state["cuda_rng"])
+    return state["reports"]
+
+
+def fit(snapshot, trial, config, report_dir, epochs, validate=True, checkpoint=None, smoke=None,
+        resume=None):
     """Train `epochs` full passes; write one small JSON report per epoch.
 
     smoke = {"batches": N, "users": M} limits work for a quick check; such reports are
     marked scope "smoke" and must never be presented as main results.
+    resume = path of an epoch-boundary state: written after every epoch and, if it already exists,
+    training continues after its last finished epoch. The caller deletes it once results are saved.
     Returns (model, reports).
     """
     if not isinstance(epochs, int) or isinstance(epochs, bool) or epochs <= 0:
         raise ValueError("epochs must be a positive integer")
-    report_dir = output_directory(report_dir)
+    if resume is None:
+        report_dir = output_directory(report_dir)
+    else:
+        report_dir = Path(report_dir)
+        report_dir.mkdir(parents=True, exist_ok=True)
+        if not Path(resume).is_file() and any(report_dir.glob("epoch-*.json")):
+            raise ValueError(f"Reports exist but the resume state is missing: {report_dir}")
     set_seed(training_seed(config))
     device = config["execution"]["device"]
     model = model_for(snapshot, trial, config).to(device)
-    optimizer = torch.optim.SGD(model.parameters(), lr=setting(trial, config, "learning_rate"))
+    optimizer = make_optimizer(model, trial, config)
     identity = training_identity(snapshot, trial, config)
     reports = []
-    for epoch in range(1, epochs + 1):
+    if resume is not None and Path(resume).is_file():
+        reports = load_resume_state(resume, model, optimizer, identity, epochs, smoke)
+        for done in reports:  # the state is saved before its report file, so fill in a missing one
+            record_or_verify(report_dir / f"epoch-{done['epoch']:03d}.json", done)
+        print(f"[{trial['name']}] resumed after epoch {len(reports)}/{epochs}", flush=True)
+    data = TrainData(snapshot) if len(reports) < epochs else None
+    for epoch in range(len(reports) + 1, epochs + 1):
         sums = train_epoch(snapshot, model, optimizer, trial, config, epoch,
-                           max_batches=smoke["batches"] if smoke else None)
+                           max_batches=smoke["batches"] if smoke else None, data=data)
         if smoke is None:
             check_full_pass(snapshot, sums)
         evaluation = (evaluate(snapshot, model, config, max_users=smoke["users"] if smoke else None)
@@ -207,14 +379,18 @@ def fit(snapshot, trial, config, report_dir, epochs, validate=True, checkpoint=N
         report = {"epoch": epoch, "trial": trial, "identity": identity, "seed": training_seed(config),
                   "scope": "smoke" if smoke else snapshot.manifest["scope"],
                   "stage": snapshot.manifest["stage"], "snapshot_hash": digest(snapshot.manifest),
-                  "training": sums, "evaluation": evaluation, "runtime": runtime()}
-        record(report_dir / f"epoch-{epoch:03d}.json", report)
+                  "training": sums, "item_vectors": item_vector_stats(snapshot, model),
+                  "evaluation": evaluation, "runtime": runtime()}
         reports.append(report)
+        if resume is not None:
+            save_resume_state(resume, model, optimizer, reports, identity, epochs, smoke)
+        record(report_dir / f"epoch-{epoch:03d}.json", report)
         metric = config["evaluation"]["selection_metric"]
         shown = f" {metric} {evaluation['groups']['all'][metric]:.5f}" if evaluation else ""
         print(f"[{trial['name']}] epoch {epoch}/{epochs} loss {sums['mean_loss']:.4f} "
               f"pos>neg {sums['positive_above_negative_rate']:.3f}{shown}", flush=True)
-    if checkpoint is not None:
+    # On resume the checkpoint may already be there: same identity, written after the final state.
+    if checkpoint is not None and not (resume is not None and Path(checkpoint).is_file()):
         save_model(checkpoint, model, identity, trial, epochs)
     return model, reports
 
@@ -254,7 +430,9 @@ def estimate(snapshot, trial, config):
         parameters += dimension * snapshot.content.shape[1]
         content_bytes = snapshot.content.nbytes
     batches = math.ceil(snapshot.manifest["stats"]["train_rows"] / setting(trial, config, "batch_size"))
+    optimizer = trial.get("optimizer", "sgd")
     return {"parameters": parameters, "weight_bytes": parameters * 4,
+            "optimizer_state_bytes": parameters * 4 if optimizer == "adagrad" else 0,
             "frozen_content_bytes": content_bytes, "batches_per_epoch": batches,
             "checkpoint_bytes_lower_bound": parameters * 4,
-            "optimizer": "SGD without momentum (no extra state); touched-row L2"}
+            "optimizer": optimizer + "; touched-row L2"}

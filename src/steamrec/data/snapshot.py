@@ -245,14 +245,6 @@ class Snapshot:
         offsets, values = self.csr[name]
         return values[offsets[user]:offsets[user + 1]]
 
-    def train_batches(self, size):
-        parquet = pq.ParquetFile(self.root / "train.parquet")
-        if parquet.metadata.num_rows != self.manifest["stats"]["train_rows"]:
-            raise ValueError("Train Parquet row count disagrees with snapshot")
-        for batch in parquet.iter_batches(batch_size=size):
-            yield {name: batch.column(j).to_numpy(zero_copy_only=False)
-                   for j, name in enumerate(batch.schema.names)}
-
     def eligible_users(self, size):
         offsets = self.csr["targets"][0]
         for first in range(0, self.n_users, size):

@@ -1,0 +1,10 @@
+# Validation-only pilot, round 2 (scripts/pilot_trials.py --epochs 3). Not a result table.
+# Round 1 (1 epoch, MF, all 640,925 users): Adagrad 0.02 was best for both objectives but stayed
+# below Popularity (NDCG@10 0.01832 vs 0.02050). Here: lr around 0.02, the full 3-epoch budget,
+# and the same two learning rates for all four families (see pilot2-hybrid.yaml).
+architecture: mf
+trials:
+  - {name: mf-bce-adagrad-0p01, objective: bce, optimizer: adagrad, learning_rate: 0.01}
+  - {name: mf-bce-adagrad-0p03, objective: bce, optimizer: adagrad, learning_rate: 0.03}
+  - {name: mf-bpr-adagrad-0p01, objective: bpr, optimizer: adagrad, learning_rate: 0.01}
+  - {name: mf-bpr-adagrad-0p03, objective: bpr, optimizer: adagrad, learning_rate: 0.03}

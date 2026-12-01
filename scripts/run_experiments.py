@@ -31,6 +31,9 @@ def main():
     parser.add_argument("--smoke-users", type=int)
     parser.add_argument("--save-checkpoints", action="store_true",
                         help="test stage: keep the retrained models (several GB each)")
+    parser.add_argument("--resume", action="store_true",
+                        help="save a state after every epoch and continue this run if it was interrupted "
+                             "(needs disk for two states, roughly 7 GB each on the full data)")
     args = parser.parse_args()
     config = protocol(args.protocol)
     trials = trials_from(args.trials)
@@ -41,7 +44,7 @@ def main():
             if not (args.smoke_batches and args.smoke_users) or "smoke" not in run:
                 parser.error("smoke needs both --smoke-batches and --smoke-users and a run name containing 'smoke'")
             smoke = {"batches": args.smoke_batches, "users": args.smoke_users}
-        locked = run_validation(args.snapshot, config, trials, run, smoke)
+        locked = run_validation(args.snapshot, config, trials, run, smoke, resume=args.resume)
         print("validation winner:", locked["winner"])
         for name, selected in locked["selected"].items():
             print(f"  {name}: epoch {selected['epoch']} {locked['selection_metric']}={selected['validation_metric']:.5f}")
@@ -49,7 +52,7 @@ def main():
         if not args.validation_snapshot:
             parser.error("test needs --validation-snapshot")
         comparison = run_test(args.snapshot, args.validation_snapshot, config, trials, run,
-                              save_checkpoints=args.save_checkpoints)
+                              save_checkpoints=args.save_checkpoints, resume=args.resume)
         for name, values in comparison["differences"].items():
             print(name, {k: round(v, 5) for k, v in values.items() if k.startswith(("Recall", "NDCG"))})
 

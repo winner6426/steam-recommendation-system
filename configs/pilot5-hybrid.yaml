@@ -1,0 +1,11 @@
+# Validation-only pilot, round 5 (scripts/pilot_trials.py --epochs 3). Not a result table.
+# Round 4: unseen_weight 0.3 was the best value (NDCG@10 0.00535 BCE, 0.00505 BPR) but still far
+# below MF (0.02232, 0.02158), even when unseen games had a zero vector. Hypothesis (unproven): the
+# shared dense W is updated in every batch and drowns the ID embeddings. Only
+# projection_learning_rate (W alone; 0.03 in round 4) changes against the round 4 unseen0p3 trials.
+architecture: hybrid
+trials:
+  - {name: hybrid-bce-adagrad-0p03-proj0p001, objective: bce, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001}
+  - {name: hybrid-bce-adagrad-0p03-proj0p003, objective: bce, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.003}
+  - {name: hybrid-bpr-adagrad-0p03-proj0p001, objective: bpr, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001}
+  - {name: hybrid-bpr-adagrad-0p03-proj0p003, objective: bpr, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.003}

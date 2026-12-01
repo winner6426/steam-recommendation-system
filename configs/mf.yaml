@@ -1,6 +1,7 @@
 # Phase 1 trials. Shared hyperparameters (lr, l2, dimension, epochs, batch) live in protocol.yaml;
 # a trial may override one of them, but then rerun the matching control family too.
+# Adagrad, lr 0.03: best MF setting tried in the validation pilots (pilot-lr, pilot2) for both losses.
 architecture: mf
 trials:
-  - {name: mf-bce, objective: bce}
-  - {name: mf-bpr, objective: bpr}
+  - {name: mf-bce, objective: bce, optimizer: adagrad, learning_rate: 0.03}
+  - {name: mf-bpr, objective: bpr, optimizer: adagrad, learning_rate: 0.03}

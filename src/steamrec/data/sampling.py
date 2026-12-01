@@ -10,6 +10,8 @@ import numpy as np
 
 from steamrec.common import keyed_seed
 
+PAD, EXPLICIT, UNKNOWN = 0, 1, 2
+
 
 def contains(sorted_values, value):
     at = np.searchsorted(sorted_values, value)
@@ -53,6 +55,14 @@ class NegativeSampler:
         return pool
 
     def sample(self, user, positive, epoch):
+        """Fixed-width negatives and loss weights (weight 0 = padding)."""
+        ids, kinds = self.draw(user, positive, epoch)
+        weights = np.array([0.0, self.config["explicit_weight"], self.config["unknown_weight"]],
+                           dtype=np.float32)[kinds]
+        return ids, weights
+
+    def draw(self, user, positive, epoch):
+        """Fixed-width negatives and their kinds: PAD, EXPLICIT or UNKNOWN (see module constants)."""
         cfg, snap = self.config, self.snapshot
         rng = np.random.default_rng(keyed_seed(
             self.seed, cfg["version"], snap.manifest["cutoff"], epoch,
@@ -62,7 +72,6 @@ class NegativeSampler:
         explicit = explicit[snap.items["candidate"][explicit] & ~snap.items["cold"][explicit]]
         explicit_n = min(cfg["explicit_count"], len(explicit))
         negatives = list(rng.choice(explicit, explicit_n, replace=False)) if explicit_n else []
-        weights = [cfg["explicit_weight"]] * explicit_n
         unknowns = []
         wanted = 0 if cfg["mode"] == "explicit" else cfg["unknown_count"]
         if wanted and cfg["mode"] == "semantic":
@@ -86,17 +95,18 @@ class NegativeSampler:
             if number:
                 unknowns.extend(rng.choice(pool, number, replace=False).tolist())
         negatives.extend(unknowns)
-        weights.extend([cfg["unknown_weight"]] * len(unknowns))
         self.stats["positive_rows"] += 1
         self.stats["explicit_draws"] += explicit_n
         self.stats["unknown_draws"] += len(unknowns)
         self.stats["no_negative_rows"] += int(not negatives)
         self.stats["short_negative_rows"] += int(len(negatives) < self.width)
-        # Pad to a fixed width; weight 0 means the padded slot never affects the loss.
+        # Pad to a fixed width; a PAD slot has weight 0 and never affects the loss.
         ids = np.zeros(self.width, dtype=np.int64)
-        w = np.zeros(self.width, dtype=np.float32)
-        ids[:len(negatives)], w[:len(weights)] = negatives, weights
-        return ids, w
+        kinds = np.zeros(self.width, dtype=np.int8)
+        ids[:len(negatives)] = negatives
+        kinds[:explicit_n] = EXPLICIT
+        kinds[explicit_n:len(negatives)] = UNKNOWN
+        return ids, kinds
 
     def batch(self, users, positives, epoch):
         ids = np.zeros((len(users), self.width), dtype=np.int64)

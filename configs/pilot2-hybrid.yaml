@@ -1,0 +1,8 @@
+# Validation-only pilot, round 2: Hybrid half of pilot2-mf.yaml (same optimizer, lr and budget;
+# id_dropout as in hybrid.yaml).
+architecture: hybrid
+trials:
+  - {name: hybrid-bce-adagrad-0p01, objective: bce, id_dropout: 0.1, optimizer: adagrad, learning_rate: 0.01}
+  - {name: hybrid-bce-adagrad-0p03, objective: bce, id_dropout: 0.1, optimizer: adagrad, learning_rate: 0.03}
+  - {name: hybrid-bpr-adagrad-0p01, objective: bpr, id_dropout: 0.1, optimizer: adagrad, learning_rate: 0.01}
+  - {name: hybrid-bpr-adagrad-0p03, objective: bpr, id_dropout: 0.1, optimizer: adagrad, learning_rate: 0.03}

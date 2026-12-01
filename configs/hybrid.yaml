@@ -1,6 +1,9 @@
 # Phase 2 trials: same sampler/budget as Phase 1, plus content projection and ID dropout.
 # Hybrid+BPR is the mandatory control for Phase 3.
+# Best Hybrid setting tried in the validation pilots (pilot2-5) for both losses; optimizer and
+# learning rate match configs/mf.yaml. projection_learning_rate (W alone) 0.001 was the lowest
+# value tried; lower values and other seeds were not tested. Chosen on validation only.
 architecture: hybrid
 trials:
-  - {name: hybrid-bce, objective: bce, id_dropout: 0.1}
-  - {name: hybrid-bpr, objective: bpr, id_dropout: 0.1}
+  - {name: hybrid-bce, objective: bce, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001}
+  - {name: hybrid-bpr, objective: bpr, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001}

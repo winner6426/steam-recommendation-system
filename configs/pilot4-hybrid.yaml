@@ -1,0 +1,13 @@
+# Validation-only pilot, round 4 (scripts/pilot_trials.py --epochs 3). Not a result table.
+# Rounds 2-3: Hybrid ranked games with no train review first. At T1 they are 9,383 of 43,686
+# candidates but only 281 of 976,661 validation targets. Only unseen_weight changes here (1.0 =
+# rounds 2-3); it scales W c_i for games with no train review, in training and scoring alike.
+# 0 removes their content score: kept as a diagnostic, because it also removes item cold-start.
+architecture: hybrid
+trials:
+  - {name: hybrid-bce-adagrad-0p03-unseen0, objective: bce, id_dropout: 0.1, unseen_weight: 0.0, optimizer: adagrad, learning_rate: 0.03}
+  - {name: hybrid-bce-adagrad-0p03-unseen0p1, objective: bce, id_dropout: 0.1, unseen_weight: 0.1, optimizer: adagrad, learning_rate: 0.03}
+  - {name: hybrid-bce-adagrad-0p03-unseen0p3, objective: bce, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03}
+  - {name: hybrid-bpr-adagrad-0p03-unseen0, objective: bpr, id_dropout: 0.1, unseen_weight: 0.0, optimizer: adagrad, learning_rate: 0.03}
+  - {name: hybrid-bpr-adagrad-0p03-unseen0p1, objective: bpr, id_dropout: 0.1, unseen_weight: 0.1, optimizer: adagrad, learning_rate: 0.03}
+  - {name: hybrid-bpr-adagrad-0p03-unseen0p3, objective: bpr, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03}
