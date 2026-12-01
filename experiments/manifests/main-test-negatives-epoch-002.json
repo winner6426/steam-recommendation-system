@@ -1,0 +1,42 @@
+{
+  "identity": {
+    "version": 1,
+    "snapshot_hash": "7d911128c6ceffabe29f46b660be37eeda22be6750954dc077959c4c8e3095ac",
+    "content": null,
+    "sampler": {
+      "version": "keyed-v1",
+      "explicit_count": 2,
+      "unknown_count": 6,
+      "explicit_weight": 1.0,
+      "unknown_weight": 0.25,
+      "mode": "mixed",
+      "semantic_low": 0.05,
+      "semantic_high": 0.2,
+      "semantic_fraction": 0.5
+    },
+    "seed": 42,
+    "epoch": 2
+  },
+  "width": 8,
+  "stats": {
+    "positive_rows": 32749726,
+    "explicit_draws": 20254442,
+    "unknown_draws": 196498356,
+    "no_negative_rows": 0,
+    "short_negative_rows": 24995512
+  },
+  "seconds": 2564.5334081479996,
+  "workers": 4,
+  "files": {
+    "epoch-002-ids.npy": {
+      "bytes": 1047991360,
+      "sha256": "5832f2f3743343aeb1e0b2adf5c976271bc626b2cefdd908520ffd40315b0fa4",
+      "mtime_ns": 1795961943986811299
+    },
+    "epoch-002-kinds.npy": {
+      "bytes": 261997936,
+      "sha256": "79274cfac1b2b5eec09e3fd1ac907660c3a2a57949a720c70ac78f70dd0ef482",
+      "mtime_ns": 1795961943984811274
+    }
+  }
+}
