@@ -1,9 +1,16 @@
-"""Train loop shared by MF and Hybrid (Phase 1 and 2).
+"""Train loop shared by MF and Hybrid (Phase 1, 2 and 3).
 
 One epoch = one pass over EVERY retained train review of the snapshot, in review_id order,
 in batches of `batch_size`. Per batch:
   BCE: score all True/False reviews in the batch + sampled unknown negatives of each positive.
   BPR: pair each True review with its sampled negatives (explicit False + unknown).
+  InfoNCE (Phase 3): each True review against ALL its sampled negatives at once (same sampler and
+  count as BPR), with temperature and per-source weights w_n from the trial.
+  Optional `batch_negatives` (BPR and InfoNCE, Phase 3 ablation by negative source): the other True
+  reviews' games of the same batch are added as negatives, minus every game the user has a True train
+  review for (no future data, no false negatives among known positives). They follow the popularity of
+  train positives, unlike the uniform unknowns; InfoNCE may correct that with `logq` (alpha):
+  q = s/tau - alpha * log p_i, p_i = share of train True reviews of game i at the cutoff.
 Then backprop, clip, SGD step. After each epoch (validation stage) the full-catalog evaluator
 runs on all eligible users so the best epoch can be chosen.
 
@@ -26,11 +33,12 @@ from steamrec.common import (digest, output_directory, read_json, record, record
 from steamrec.data import negatives
 from steamrec.data.sampling import NegativeSampler
 from steamrec.evaluation.ranking import evaluate
-from steamrec.losses.objectives import bpr, weighted_bce
+from steamrec.losses.objectives import bpr, infonce, weighted_bce
 from steamrec.models.hybrid import Hybrid
 from steamrec.models.matrix_factorization import MF
 
-OBJECTIVES = {"bce", "bpr"}
+OBJECTIVES = {"bce", "bpr", "infonce"}
+NEGATIVE_SOURCES = ("explicit", "unknown")
 
 
 def setting(trial, config, key):
@@ -48,7 +56,7 @@ def model_for(snapshot, trial, config):
     else:
         raise ValueError("Unknown model architecture")
     if trial["objective"] not in OBJECTIVES:
-        raise ValueError(f"Objective not implemented for Phase 1-2: {trial['objective']}")
+        raise ValueError(f"Unknown objective: {trial['objective']}")
     model.objective = trial["objective"]
     return model
 
@@ -62,6 +70,30 @@ def check_trial(trial):
         raise ValueError(f"Unknown objective: {trial['objective']}")
     if trial.get("optimizer", "sgd") not in OPTIMIZERS:
         raise ValueError(f"Unknown optimizer: {trial['optimizer']}")
+    if trial["objective"] == "infonce":
+        temperature = trial.get("temperature")
+        if isinstance(temperature, bool) or not isinstance(temperature, (int, float))                 or not 0 < temperature < math.inf:
+            raise ValueError("infonce trials need a positive temperature")
+        weights = trial.get("infonce_weights", {})
+        if not isinstance(weights, dict) or set(weights) - set(NEGATIVE_SOURCES) or any(
+                isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v < math.inf
+                for v in weights.values()):
+            raise ValueError(f"infonce_weights must map {NEGATIVE_SOURCES} to weights >= 0")
+    elif "temperature" in trial or "infonce_weights" in trial or "logq" in trial:
+        raise ValueError("temperature/infonce_weights/logq only apply to infonce trials")
+    if "batch_negatives" in trial:
+        if trial["objective"] not in ("bpr", "infonce") or not isinstance(trial["batch_negatives"], bool):
+            raise ValueError("batch_negatives must be true/false and needs a bpr or infonce trial")
+    for key in ("batch_negative_weight", "logq"):
+        if key in trial:
+            value = trial[key]
+            if not trial.get("batch_negatives"):
+                raise ValueError(f"{key} needs batch_negatives: true")
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value < math.inf                     or (key == "batch_negative_weight" and value == 0):
+                raise ValueError(f"{key} must be a finite number (>= 0; weight > 0)")
+    epochs = trial.get("epochs")
+    if epochs is not None and (isinstance(epochs, bool) or not isinstance(epochs, int) or epochs <= 0):
+        raise ValueError("Trial epochs must be a positive integer")
     rate = trial.get("projection_learning_rate")
     if rate is not None:
         if trial["architecture"] != "hybrid":
@@ -152,8 +184,68 @@ def clip_gradients(parameters, limit):
         gradient.mul_(factor)
 
 
-def step_loss(model, batch, negative_ids, negative_weights, trial, config):
-    """negative_ids/weights: [positives in batch, width], aligned with the batch's True rows."""
+def infonce_weights(weights, trial, sampler):
+    """w_n of each negative slot: the trial's weight for its source (explicit False / unknown).
+
+    The sampler marks the source by its own weight (explicit_weight / unknown_weight, 0 = padding).
+    Without `infonce_weights` the sampler weights are used as they are.
+    """
+    chosen = {**{k: sampler[f"{k}_weight"] for k in NEGATIVE_SOURCES}, **trial.get("infonce_weights", {})}
+    if sampler["explicit_weight"] == sampler["unknown_weight"]:
+        if chosen["explicit"] != chosen["unknown"]:
+            raise ValueError("Sampler weights do not tell explicit and unknown negatives apart")
+        return torch.where(weights > 0, torch.full_like(weights, chosen["explicit"]), weights * 0)
+    out = torch.zeros_like(weights)
+    for source in NEGATIVE_SOURCES:
+        out = torch.where((weights > 0) & (weights == sampler[f"{source}_weight"]),
+                          torch.full_like(weights, chosen[source]), out)
+    if bool(((weights > 0) & (weights != sampler["explicit_weight"])
+             & (weights != sampler["unknown_weight"])).any()):
+        raise ValueError("Negative weight matches neither sampler source")
+    return out
+
+
+class BatchNegatives:
+    """Train True reviews of a snapshot, for filtering in-batch negatives and the logQ correction.
+
+    Built from the train reviews of this snapshot only (all before its cutoff).
+    """
+
+    def __init__(self, data, n_items, device):
+        users, items = data.users[data.labels], data.items[data.labels]
+        self.n_items = n_items
+        self.keys = torch.as_tensor(np.unique(users * n_items + items), dtype=torch.long, device=device)
+        counts = np.bincount(items, minlength=n_items).astype(np.float64)
+        share = counts / max(1.0, counts.sum())
+        # A game in a batch column always has >= 1 train True review, so its log share is finite.
+        self.log_share = torch.as_tensor(np.log(np.maximum(share, 1e-12)), dtype=torch.float32, device=device)
+
+    def is_positive(self, users, items):
+        """Broadcast users x items -> bool: the user has a True train review for that game."""
+        keys = users * self.n_items + items
+        at = torch.searchsorted(self.keys, keys.reshape(-1)).clamp(max=len(self.keys) - 1)
+        return (self.keys[at] == keys.reshape(-1)).reshape(keys.shape)
+
+
+def batch_columns(model, pu, pi, trial, temperature, context):
+    """Scores [P, P] of every positive's user against all positive games of the batch and their weights.
+
+    A slot is dropped (weight 0) where the user has a True train review for that game, including its own.
+    With logq (InfoNCE) the score is lowered by tau * alpha * log p_i so q = s/tau - alpha log p_i.
+    """
+    scores = model.score_matrix(pu, pi)
+    keep = ~context.is_positive(pu[:, None], pi[None, :])
+    weights = keep.float() * trial.get("batch_negative_weight", 1.0)
+    if trial.get("logq"):
+        scores = scores - temperature * trial["logq"] * context.log_share[pi][None, :]
+    return scores, weights
+
+
+def step_loss(model, batch, negative_ids, negative_weights, trial, config, context=None):
+    """negative_ids/weights: [positives in batch, width], aligned with the batch's True rows.
+
+    context: BatchNegatives, required when the trial sets batch_negatives.
+    """
     device = config["execution"]["device"]
     s = config["sampler"]
     labels_np = batch["label"]
@@ -193,7 +285,16 @@ def step_loss(model, batch, negative_ids, negative_weights, trial, config):
             return None, {"pairs": 0, "positive_above_negative": 0}
         pos = model(pu, pi)
         neg = model(pu[:, None].expand_as(n), n)
-        loss = bpr(pos, neg, w)
+        loss_neg, loss_w = neg, (w if trial["objective"] == "bpr" else infonce_weights(w, trial, s))
+        if trial.get("batch_negatives"):
+            if context is None:
+                raise ValueError("batch_negatives needs the train positives context")
+            extra, extra_w = batch_columns(model, pu, pi, trial, trial.get("temperature", 1.0), context)
+            loss_neg, loss_w = torch.cat((neg, extra), 1), torch.cat((loss_w, extra_w), 1)
+        if trial["objective"] == "bpr":
+            loss = bpr(pos, loss_neg, loss_w)
+        else:
+            loss = infonce(pos, loss_neg, loss_w, trial["temperature"])
         touched_users, touched_items = [pu], [pi, n[w > 0]]
     diagnostics = {"pairs": 0, "positive_above_negative": 0}
     if pos is not None:
@@ -242,6 +343,8 @@ def train_epoch(snapshot, model, optimizer, trial, config, epoch, max_batches=No
     sums = {"loss_sum": 0.0, "steps": 0, "review_rows": 0, "positive_rows": 0, "false_rows": 0,
             "batches": 0, "pairs": 0, "positive_above_negative": 0, "seconds": 0.0,
             "negatives": "on-the-fly" if cached is None else "precomputed"}
+    context = (BatchNegatives(data, snapshot.n_items, config["execution"]["device"])
+               if trial.get("batch_negatives") else None)
     started = time.perf_counter()
     size = setting(trial, config, "batch_size")
     positive_at = 0
@@ -261,7 +364,7 @@ def train_epoch(snapshot, model, optimizer, trial, config, epoch, max_batches=No
                 sampler_stats[key] += value
         positive_at += positives
         optimizer.zero_grad(set_to_none=True)
-        loss, diagnostics = step_loss(model, batch, negative_ids, negative_weights, trial, config)
+        loss, diagnostics = step_loss(model, batch, negative_ids, negative_weights, trial, config, context)
         if loss is not None:
             if not torch.isfinite(loss):
                 raise FloatingPointError("Non-finite training loss")

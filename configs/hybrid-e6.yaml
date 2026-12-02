@@ -1,0 +1,10 @@
+# Longer-budget check (run phase3-e6): Hybrid+BCE/BPR of configs/hybrid.yaml and the two best
+# InfoNCE temperatures of configs/hybrid-infonce.yaml (validation, 3 epochs), now with 6 epochs.
+# Only `epochs` differs from those trials: same sampler, negative count, seed and learning rates.
+# Hybrid+BPR at the same budget is the mandatory control for InfoNCE.
+architecture: hybrid
+trials:
+  - {name: hybrid-bce-e6, objective: bce, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}
+  - {name: hybrid-bpr-e6, objective: bpr, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}
+  - {name: hybrid-infonce-t0p5-e6, objective: infonce, temperature: 0.5, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}
+  - {name: hybrid-infonce-t1-e6, objective: infonce, temperature: 1.0, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}

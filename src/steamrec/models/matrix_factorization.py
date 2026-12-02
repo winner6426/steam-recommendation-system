@@ -36,6 +36,10 @@ class MF(nn.Module):
         """users and items broadcast together, e.g. [B] x [B] or [B,1] x [B,N]."""
         return (self.user_vectors(users) * self.item_vectors(items)).sum(-1) / math.sqrt(self.dimension)
 
+    def score_matrix(self, users, items):
+        """[U] users x [I] items -> [U, I] scores, each item vector computed once (in-batch negatives)."""
+        return self.user_vectors(users) @ self.item_vectors(items).T / math.sqrt(self.dimension)
+
     def regularization(self, users, items):
         # L2 only on rows touched by this batch; never sweep all 10M+ user rows per step.
         u = self.users(torch.unique(users))

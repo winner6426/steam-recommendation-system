@@ -1,0 +1,7 @@
+# Longer-budget check (run phase3-e6): the locked Phase 1 trials of configs/mf.yaml with 6 epochs
+# instead of the protocol's 3. Only `epochs` differs; every family gets the same budget so the
+# contrasts stay fair. Validation picks the epoch (1..6) per family; test then runs once.
+architecture: mf
+trials:
+  - {name: mf-bce-e6, objective: bce, optimizer: adagrad, learning_rate: 0.03, epochs: 6}
+  - {name: mf-bpr-e6, objective: bpr, optimizer: adagrad, learning_rate: 0.03, epochs: 6}

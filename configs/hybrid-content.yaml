@@ -1,0 +1,15 @@
+# Phase 2 content-branch tuning (run phase2-content-cold), selected on the COLD validation snapshot only.
+# Run phase12-cold showed Recall@20 = 0 on simulated cold games for every model: with the locked
+# hybrid.yaml setting, W c_i of a game without train reviews had mean norm ~0.65 vs ~13.5 for V[i].
+# These trials only change the content knobs of hybrid-bce (unseen_weight, projection_learning_rate,
+# id_dropout); optimizer, lr, sampler and budget match configs/hybrid.yaml. They are used together
+# with configs/mf.yaml and configs/hybrid.yaml; the selection metric stays NDCG@10.
+# Note: this round was started after seeing the phase12-cold test result; selection is still on
+# validation only and the test stage is run once on the selected setting.
+architecture: hybrid
+trials:
+  - {name: hybrid-bce-uw1-proj0p001-drop0p1, objective: bce, id_dropout: 0.1, unseen_weight: 1.0, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001}
+  - {name: hybrid-bce-uw1-proj0p01-drop0p1, objective: bce, id_dropout: 0.1, unseen_weight: 1.0, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.01}
+  - {name: hybrid-bce-uw1-proj0p01-drop0p3, objective: bce, id_dropout: 0.3, unseen_weight: 1.0, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.01}
+  - {name: hybrid-bce-uw1-proj0p003-drop0p5, objective: bce, id_dropout: 0.5, unseen_weight: 1.0, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.003}
+  - {name: hybrid-bce-uw0p6-proj0p003-drop0p3, objective: bce, id_dropout: 0.3, unseen_weight: 0.6, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.003}

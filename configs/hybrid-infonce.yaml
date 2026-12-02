@@ -1,0 +1,14 @@
+# Phase 3 trials: the Phase 2 Hybrid of configs/hybrid.yaml (same id_dropout, unseen_weight,
+# optimizer, learning rates), the same sampler (2 explicit False + 6 random unknown per positive,
+# same seed/cache) and the same 3-epoch budget; only the loss changes to InfoNCE.
+# Hybrid+BPR / Hybrid+BCE in configs/hybrid.yaml are the controls (same sampler and negative count).
+# Chosen on validation only: temperature, and the weight w_n of each negative source
+# (default = sampler weights: explicit 1.0, unknown 0.25).
+architecture: hybrid
+trials:
+  - {name: hybrid-infonce-t0p1, objective: infonce, temperature: 0.1, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001}
+  - {name: hybrid-infonce-t0p25, objective: infonce, temperature: 0.25, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001}
+  - {name: hybrid-infonce-t0p5, objective: infonce, temperature: 0.5, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001}
+  - {name: hybrid-infonce-t1, objective: infonce, temperature: 1.0, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001}
+  - {name: hybrid-infonce-t0p25-unknown1, objective: infonce, temperature: 0.25, infonce_weights: {unknown: 1.0}, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001}
+  - {name: hybrid-infonce-t0p5-unknown1, objective: infonce, temperature: 0.5, infonce_weights: {unknown: 1.0}, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001}

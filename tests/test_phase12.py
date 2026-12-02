@@ -137,6 +137,30 @@ class PhaseOneTwoTests(unittest.TestCase):
         self.assertTrue((runs / "validation.csv").is_file() and (runs / "test.csv").is_file())
         with self.assertRaises(FileExistsError):  # test is reported once, never repeated
             run_test(self.test_dir, self.val_dir, self.config, trials, "suite")
+        for row in comparison["rows"]:  # per-user test metrics (paired tests) match the report
+            path = suite.per_user_path(self.config, "suite", row["model"])
+            with np.load(path) as users:
+                self.assertEqual(len(users["user_idx"]), 40)
+                for key in ("NDCG@10", "Recall@20"):
+                    self.assertAlmostEqual(float(users[key].astype(np.float64).mean()),
+                                           row["evaluation"]["groups"]["all"][key], places=6)
+
+    def test_validation_reuses_only_identical_finished_trials(self):
+        trials = trials_from(["configs/mf.yaml", "configs/hybrid.yaml"])
+        first = run_validation(self.val_dir, self.config, trials, "reuse-a")
+        extra = {**trials[-1], "name": "hybrid-bpr-lr05", "learning_rate": 0.5}
+        changed = [{**trials[0], "learning_rate": 0.5}, *trials[1:]]
+        with mock.patch.object(suite, "fit", wraps=suite.fit) as spy:
+            second = run_validation(self.val_dir, self.config, [*trials, extra], "reuse-b", reuse_run="reuse-a")
+        self.assertEqual([c.args[1]["name"] for c in spy.call_args_list], ["hybrid-bpr-lr05"])
+        runs = Path(self.config["paths"]["reports"])
+        for trial in trials:
+            for path in (runs / "reuse-a" / "validation" / trial["name"]).glob("epoch-*.json"):
+                self.assertEqual(read_json(path), read_json(runs / "reuse-b" / "validation" / trial["name"] / path.name))
+        for name in ("popularity", "mf+bce", "mf+bpr", "hybrid+bce"):  # families without a new trial
+            self.assertEqual(second["selected"][name], first["selected"][name])
+        with self.assertRaises(ValueError):  # same name, other identity: never reused silently
+            run_validation(self.val_dir, self.config, changed, "reuse-c", reuse_run="reuse-a")
 
     def test_test_refuses_changed_config(self):
         trials = trials_from(["configs/mf.yaml", "configs/hybrid.yaml"])
