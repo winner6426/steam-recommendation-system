@@ -1,0 +1,15 @@
+# Phase 3 tuning (run phase3-tune), used with configs/mf-e6.yaml and configs/hybrid-e6.yaml (same
+# 6-epoch budget, seed, sampler cache and learning rates). The same grid is given to Hybrid+BPR (the
+# mandatory control) and to InfoNCE tau=1 (the tau chosen by run phase3-e6), so both get equal tuning:
+# embedding_dimension 32 / 128 (default 64) and l2 1e-6 / 1e-4 (default 1e-5), one change at a time.
+# Validation picks (trial, epoch) per family by NDCG@10 among these and the hybrid-e6 trials.
+architecture: hybrid
+trials:
+  - {name: hybrid-bpr-d32-e6, objective: bpr, embedding_dimension: 32, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}
+  - {name: hybrid-bpr-d128-e6, objective: bpr, embedding_dimension: 128, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}
+  - {name: hybrid-bpr-l2e6-e6, objective: bpr, l2: 0.000001, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}
+  - {name: hybrid-bpr-l2e4-e6, objective: bpr, l2: 0.0001, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}
+  - {name: hybrid-infonce-t1-d32-e6, objective: infonce, temperature: 1.0, embedding_dimension: 32, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}
+  - {name: hybrid-infonce-t1-d128-e6, objective: infonce, temperature: 1.0, embedding_dimension: 128, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}
+  - {name: hybrid-infonce-t1-l2e6-e6, objective: infonce, temperature: 1.0, l2: 0.000001, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}
+  - {name: hybrid-infonce-t1-l2e4-e6, objective: infonce, temperature: 1.0, l2: 0.0001, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}

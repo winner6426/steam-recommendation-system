@@ -1,0 +1,18 @@
+# Phase 3 ablation by negative source (run phase3-batchneg), used with configs/mf-e6.yaml and
+# configs/hybrid-e6.yaml (same 6-epoch budget, seed, sampler cache and learning rates).
+# Why: diagnosis of run phase3 showed the uniform unknown negatives are almost all tail games (2% in
+# the top-1000) and every model fills >99% of its top-10 with the 100 most popular games.
+# batch_negatives adds the other True reviews' games of the batch as negatives (popularity-distributed),
+# minus every game the user has a True train review for. logq (InfoNCE only) corrects their sampling
+# bias: q = s/tau - logq * log p_i. Hybrid+BPR with the same negatives (hybrid-bpr-batch-e6) is the
+# control of InfoNCE here; hybrid-bpr-e6 / hybrid-infonce-*-e6 are the sampler-only versions.
+# Chosen on validation only (NDCG@10): temperature and logq.
+architecture: hybrid
+trials:
+  - {name: hybrid-bpr-batch-e6, objective: bpr, batch_negatives: true, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}
+  - {name: hybrid-infonce-batch-t0p25-e6, objective: infonce, temperature: 0.25, batch_negatives: true, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}
+  - {name: hybrid-infonce-batch-t0p5-e6, objective: infonce, temperature: 0.5, batch_negatives: true, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}
+  - {name: hybrid-infonce-batch-t1-e6, objective: infonce, temperature: 1.0, batch_negatives: true, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}
+  - {name: hybrid-infonce-batch-t0p25-logq1-e6, objective: infonce, temperature: 0.25, batch_negatives: true, logq: 1.0, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}
+  - {name: hybrid-infonce-batch-t0p5-logq1-e6, objective: infonce, temperature: 0.5, batch_negatives: true, logq: 1.0, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}
+  - {name: hybrid-infonce-batch-t1-logq1-e6, objective: infonce, temperature: 1.0, batch_negatives: true, logq: 1.0, id_dropout: 0.1, unseen_weight: 0.3, optimizer: adagrad, learning_rate: 0.03, projection_learning_rate: 0.001, epochs: 6}

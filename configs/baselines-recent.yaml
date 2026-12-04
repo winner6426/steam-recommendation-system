@@ -1,0 +1,16 @@
+# Time-aware popularity baselines (run baseline-recent; src/steamrec/baselines/recent.py).
+# Why: 16.5% of the raw positive reviews in Oct-Dec 2022 are for games with no review before T2 and
+# 28.8% for games released after 2022-06-30; trend matters, and all-time popularity ignores it.
+# Chosen on validation only (NDCG@10, snapshot at T1); test then reports the locked setting once.
+settings:
+  - {kind: window, days: 7}
+  - {kind: window, days: 14}
+  - {kind: window, days: 30}
+  - {kind: window, days: 60}
+  - {kind: window, days: 90}
+  - {kind: window, days: 180}
+  - {kind: window, days: 365}
+  - {kind: decay, days: 7}
+  - {kind: decay, days: 30}
+  - {kind: decay, days: 90}
+  - {kind: decay, days: 365}

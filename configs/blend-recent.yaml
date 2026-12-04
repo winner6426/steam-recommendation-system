@@ -1,0 +1,11 @@
+# Time-aware blend (run blend-recent; scripts/run_blend.py, project.md section 8).
+# Each locked model of `locked_run` (its validation choice of trial and epoch, unchanged) is mixed with the
+# recent-popularity setting locked by `baseline_run` (validation only):
+#   score(u, i) = (1 - alpha) * z_u(model score) + alpha * z(log1p(recent score of i))
+# alpha is chosen per family on validation (NDCG@10, models retrained on history <= T1); test retrains the
+# same models on history <= T2 and reports alpha 0 (model alone) and the locked alpha once.
+locked_run: phase3
+baseline_run: baseline-recent
+families: [mf+bce, hybrid+bpr, hybrid+infonce]
+prior: log1p
+alphas: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
