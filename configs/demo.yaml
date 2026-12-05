@@ -1,0 +1,10 @@
+# Local demo (scripts/serve_demo.py). Paths are relative to the project root.
+bundle: artifacts/bundles/main-test-batchneg-seed43  # export_bundle.py --seed 43 (test snapshot, trained to T2); previous: main-test-v1
+database: data/processed/steamrec.duckdb    # reviews and game catalog shown on the page (read-only)
+host: 127.0.0.1
+port: 8000
+default_model: hybrid+infonce+batch
+onboarding_model: hybrid+infonce+batch   # new users: similarity between this model's game vectors
+min_tag_games: 20                       # tags offered to new users need this many games with a learned ID
+top_k: 20
+max_k: 100

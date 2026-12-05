@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SteamRec · Gợi ý game</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="SteamRec">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">STEAM<b>REC</b></span>
+      </a>
+      <nav class="nav">
+        <a href="#onboard" class="nav-link">NGƯỜI MỚI</a>
+        <a href="#recs" class="nav-link">GỢI Ý</a>
+        <a href="#reviews" class="nav-link">REVIEW</a>
+        <a href="#about" class="nav-link">GIỚI THIỆU</a>
+      </nav>
+      <form id="user-form" class="user-search" autocomplete="off">
+        <input id="user-input" inputmode="numeric" placeholder="Nhập user_id…" aria-label="user_id">
+        <button type="submit" class="btn btn-primary">Xem</button>
+        <button type="button" id="random-btn" class="btn" title="Chọn một user ngẫu nhiên trong bundle">Ngẫu nhiên</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="page">
+    <section id="landing" class="landing">
+      <div class="landing-hero">
+        <h1>Gợi ý game cho từng người chơi</h1>
+        <p>Nhập <b>user_id</b> để xem các review của user và danh sách game mô hình gợi ý.
+          Mô hình được train trên review đến <b class="js-cutoff">cutoff</b>; các review sau cutoff là thứ mô hình chưa thấy,
+          dùng để kiểm tra gợi ý có "trúng" hay không.</p>
+      </div>
+      <h2 class="section-title">Thử nhanh với user mẫu</h2>
+      <div id="sample-users" class="sample-users"><div class="muted">Đang tải…</div></div>
+    </section>
+
+    <section id="onboard" class="block onboard">
+      <div class="block-head">
+        <h2 class="section-title">NGƯỜI CHƠI MỚI · CHỌN GAME HOẶC TAG BẠN THÍCH</h2>
+        <button type="button" id="onboard-reset" class="btn">Bỏ chọn tất cả</button>
+      </div>
+      <p class="muted">Chọn 2–3 game quen thuộc hoặc vài tag (tối đa 5 mỗi loại). Chưa chọn gì thì trang
+        gợi ý các game phổ biến nhất đến cutoff.</p>
+      <div class="onboard-pick">
+        <div class="game-search">
+          <input id="game-input" placeholder="Tìm game theo tên…" aria-label="Tìm game" autocomplete="off">
+          <div id="game-results" class="game-results hidden"></div>
+        </div>
+        <div id="picked" class="picked"></div>
+      </div>
+      <div id="tag-list" class="tag-list"><span class="muted">Đang tải tag…</span></div>
+      <div id="onboard-summary" class="rec-summary"></div>
+      <div id="onboard-grid" class="rec-grid"></div>
+    </section>
+
+    <section id="profile" class="profile hidden">
+      <div class="profile-head">
+        <div id="avatar" class="avatar"></div>
+        <div class="profile-meta">
+          <div class="profile-name" id="profile-name"></div>
+          <div class="profile-sub" id="profile-sub"></div>
+          <div class="profile-badges" id="profile-badges"></div>
+        </div>
+        <div class="profile-stats" id="profile-stats"></div>
+      </div>
+    </section>
+
+    <section id="recs" class="block hidden">
+      <div class="block-head">
+        <h2 class="section-title">GỢI Ý DÀNH CHO USER</h2>
+        <div class="controls">
+          <label>Mô hình
+            <select id="model-select"></select>
+          </label>
+          <label>Số game
+            <select id="k-select">
+              <option>10</option><option selected>20</option><option>50</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="rec-summary" class="rec-summary"></div>
+      <div id="featured" class="featured"></div>
+      <div id="rec-grid" class="rec-grid"></div>
+    </section>
+
+    <section id="reviews" class="block hidden">
+      <div class="block-head">
+        <h2 class="section-title">REVIEW CỦA USER</h2>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-filter="all">Tất cả</button>
+          <button class="tab" data-filter="before">Trước cutoff</button>
+          <button class="tab" data-filter="after">Sau cutoff</button>
+        </div>
+      </div>
+      <div id="review-list" class="review-list"></div>
+    </section>
+
+    <section id="about" class="about">
+      <h2 class="section-title">VỀ BẢN DEMO</h2>
+      <div id="about-text" class="about-text"></div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close" id="modal-close" aria-label="Đóng">×</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
