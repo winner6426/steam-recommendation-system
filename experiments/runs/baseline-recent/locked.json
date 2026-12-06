@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "run": "baseline-recent",
+  "selection_metric": "NDCG@10",
+  "identity": {
+    "config_hash": "87a5bc5659fc2662596472f14bc5e8d77bd0e1de449cc989930a2d8a146691c6",
+    "settings_hash": "c1fc819e3a1f800cdda8cd9e586569bfa32ef5ec8d6a1e15fab40a4fa8c23d9f",
+    "smoke_users": null
+  },
+  "validation_snapshot_hash": "719d8b5759d81666c0910cc1ee4c1fa476aac11071212e783fa3510500f9b16b",
+  "settings": [
+    {
+      "kind": "window",
+      "days": 7
+    },
+    {
+      "kind": "window",
+      "days": 14
+    },
+    {
+      "kind": "window",
+      "days": 30
+    },
+    {
+      "kind": "window",
+      "days": 60
+    },
+    {
+      "kind": "window",
+      "days": 90
+    },
+    {
+      "kind": "window",
+      "days": 180
+    },
+    {
+      "kind": "window",
+      "days": 365
+    },
+    {
+      "kind": "decay",
+      "days": 7
+    },
+    {
+      "kind": "decay",
+      "days": 30
+    },
+    {
+      "kind": "decay",
+      "days": 90
+    },
+    {
+      "kind": "decay",
+      "days": 365
+    }
+  ],
+  "selected": {
+    "name": "recent-window-60d",
+    "kind": "window",
+    "days": 60
+  },
+  "validation_metric": 0.028869449497077145,
+  "scope": "full"
+}

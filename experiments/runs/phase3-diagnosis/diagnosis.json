@@ -1,0 +1,468 @@
+{
+  "note": "post-hoc diagnosis on the test checkpoints; never used to choose a configuration",
+  "users": 912762,
+  "candidates": 45538,
+  "buckets": [
+    [
+      1,
+      100
+    ],
+    [
+      101,
+      1000
+    ],
+    [
+      1001,
+      5000
+    ],
+    [
+      5001,
+      1000000000
+    ]
+  ],
+  "popularity_of": {
+    "train_positives": 9.716955291404128,
+    "explicit_negatives": 8.751262258394268,
+    "unknown_negatives": 2.990460462792132,
+    "test_targets": 9.389130621666862
+  },
+  "share_in_top_1000_popular": {
+    "train_positives": 0.748632,
+    "explicit_negatives": 0.5861304146585403,
+    "unknown_negatives": 0.021766583333333332,
+    "test_targets": 0.697241795822
+  },
+  "models": {
+    "popularity": {
+      "all": {
+        "NDCG@10": 0.018135633513114518,
+        "Recall@10": 0.033801635113363274,
+        "Recall@20": 0.07555026771979381
+      },
+      "target_recall_by_popularity_rank": {
+        "1-100": {
+          "targets": 321076,
+          "share_of_targets": 0.24422071718480926,
+          "Recall@10": 0.13091915932676376,
+          "Recall@20": 0.28804395221069157,
+          "share_of_top10_slots": 1.0
+        },
+        "101-1000": {
+          "targets": 595585,
+          "share_of_targets": 0.45302107863719066,
+          "Recall@10": 0.0,
+          "Recall@20": 0.0,
+          "share_of_top10_slots": 0.0
+        },
+        "1001-5000": {
+          "targets": 303233,
+          "share_of_targets": 0.2306487583441343,
+          "Recall@10": 0.0,
+          "Recall@20": 0.0,
+          "share_of_top10_slots": 0.0
+        },
+        "5001-end": {
+          "targets": 94802,
+          "share_of_targets": 0.07210944583386578,
+          "Recall@10": 0.0,
+          "Recall@20": 0.0,
+          "share_of_top10_slots": 0.0
+        }
+      },
+      "top10_mean_log1p_popularity": 12.100512816101745,
+      "NDCG@10_by_user_train_reviews": {
+        "1-1": {
+          "users": 226415,
+          "NDCG@10": 0.02451276409391713
+        },
+        "2-3": {
+          "users": 246892,
+          "NDCG@10": 0.02027796275706244
+        },
+        "4-10": {
+          "users": 274136,
+          "NDCG@10": 0.015599828928964157
+        },
+        "11-50": {
+          "users": 147549,
+          "NDCG@10": 0.010771636999865861
+        },
+        "51-end": {
+          "users": 17770,
+          "NDCG@10": 0.007381760404711595
+        }
+      }
+    },
+    "mf-bce": {
+      "all": {
+        "NDCG@10": 0.0209265753115247,
+        "Recall@10": 0.04564530510534456,
+        "Recall@20": 0.07637651426445217
+      },
+      "target_recall_by_popularity_rank": {
+        "1-100": {
+          "targets": 321076,
+          "share_of_targets": 0.24422071718480926,
+          "Recall@10": 0.17617012794478565,
+          "Recall@20": 0.295017379062901,
+          "share_of_top10_slots": 0.9908968602987416
+        },
+        "101-1000": {
+          "targets": 595585,
+          "share_of_targets": 0.45302107863719066,
+          "Recall@10": 5.5407708387551736e-05,
+          "Recall@20": 0.00014943291049976075,
+          "share_of_top10_slots": 0.0015167152006766277
+        },
+        "1001-5000": {
+          "targets": 303233,
+          "share_of_targets": 0.2306487583441343,
+          "Recall@10": 0.0,
+          "Recall@20": 3.297794105522816e-06,
+          "share_of_top10_slots": 0.0006699446295967623
+        },
+        "5001-end": {
+          "targets": 94802,
+          "share_of_targets": 0.07210944583386578,
+          "Recall@10": 1.0548300668762262e-05,
+          "Recall@20": 1.0548300668762262e-05,
+          "share_of_top10_slots": 0.006916479870984989
+        }
+      },
+      "top10_mean_log1p_popularity": 11.78237315812436,
+      "NDCG@10_by_user_train_reviews": {
+        "1-1": {
+          "users": 226415,
+          "NDCG@10": 0.027834502706136716
+        },
+        "2-3": {
+          "users": 246892,
+          "NDCG@10": 0.022882612377404847
+        },
+        "4-10": {
+          "users": 274136,
+          "NDCG@10": 0.01832019538814946
+        },
+        "11-50": {
+          "users": 147549,
+          "NDCG@10": 0.01338890905621515
+        },
+        "51-end": {
+          "users": 17770,
+          "NDCG@10": 0.008528680019594793
+        }
+      },
+      "spearman_item_mean_score_vs_popularity": 0.08163376519843012,
+      "spearman_item_vector_norm_vs_popularity": 0.03371524252667738,
+      "training_negatives": {
+        "explicit": {
+          "pairs": 1235812,
+          "positive_above_negative": 0.6484400539887945,
+          "mean_score": 0.581296443939209,
+          "mean_negative_minus_positive": -0.8231592774391174,
+          "bpr_gradient_mass": 481555.5625,
+          "bpr_gradient_share": 0.5367434577309657
+        },
+        "unknown": {
+          "pairs": 12000000,
+          "positive_above_negative": 0.9442861666666666,
+          "mean_score": -1.4319121837615967,
+          "mean_negative_minus_positive": -3.001967668533325,
+          "bpr_gradient_mass": 415624.5625,
+          "bpr_gradient_share": 0.46325654226903434
+        },
+        "mean_positive_score": 1.5700552463531494,
+        "infonce_tau0.5_softmax": {
+          "positive": 0.7338401289519918,
+          "explicit": 0.15804430094350277,
+          "unknown": 0.1081155701045054
+        }
+      }
+    },
+    "hybrid-bce": {
+      "all": {
+        "NDCG@10": 0.02054211342184243,
+        "Recall@10": 0.04481782089970476,
+        "Recall@20": 0.07558436528800802
+      },
+      "target_recall_by_popularity_rank": {
+        "1-100": {
+          "targets": 321076,
+          "share_of_targets": 0.24422071718480926,
+          "Recall@10": 0.17101247056771607,
+          "Recall@20": 0.2911460215026972,
+          "share_of_top10_slots": 0.9919178274292751
+        },
+        "101-1000": {
+          "targets": 595585,
+          "share_of_targets": 0.45302107863719066,
+          "Recall@10": 1.5111193196605018e-05,
+          "Recall@20": 5.5407708387551736e-05,
+          "share_of_top10_slots": 0.000749592993573352
+        },
+        "1001-5000": {
+          "targets": 303233,
+          "share_of_targets": 0.2306487583441343,
+          "Recall@10": 0.0,
+          "Recall@20": 0.0,
+          "share_of_top10_slots": 3.0128335754555953e-05
+        },
+        "5001-end": {
+          "targets": 94802,
+          "share_of_targets": 0.07210944583386578,
+          "Recall@10": 0.0,
+          "Recall@20": 0.0,
+          "share_of_top10_slots": 0.007302451241396991
+        }
+      },
+      "top10_mean_log1p_popularity": 11.715230080103524,
+      "NDCG@10_by_user_train_reviews": {
+        "1-1": {
+          "users": 226415,
+          "NDCG@10": 0.02714092516025341
+        },
+        "2-3": {
+          "users": 246892,
+          "NDCG@10": 0.022499053193068365
+        },
+        "4-10": {
+          "users": 274136,
+          "NDCG@10": 0.018024678142488978
+        },
+        "11-50": {
+          "users": 147549,
+          "NDCG@10": 0.01323474827041838
+        },
+        "51-end": {
+          "users": 17770,
+          "NDCG@10": 0.00878585707525973
+        }
+      },
+      "spearman_item_mean_score_vs_popularity": 0.06252668786132076,
+      "spearman_item_vector_norm_vs_popularity": 0.053900331972241915,
+      "training_negatives": {
+        "explicit": {
+          "pairs": 1235812,
+          "positive_above_negative": 0.6327394458056728,
+          "mean_score": 0.6265542507171631,
+          "mean_negative_minus_positive": -0.7634231448173523,
+          "bpr_gradient_mass": 493052.78125,
+          "bpr_gradient_share": 0.5485805502700295
+        },
+        "unknown": {
+          "pairs": 12000000,
+          "positive_above_negative": 0.9435509166666667,
+          "mean_score": -1.5447388887405396,
+          "mean_negative_minus_positive": -3.1021296977996826,
+          "bpr_gradient_mass": 405726.40625,
+          "bpr_gradient_share": 0.4514194497299705
+        },
+        "mean_positive_score": 1.557390809059143,
+        "infonce_tau0.5_softmax": {
+          "positive": 0.7295099542326544,
+          "explicit": 0.16374260907367638,
+          "unknown": 0.1067474366936687
+        }
+      }
+    },
+    "hybrid-bpr": {
+      "all": {
+        "NDCG@10": 0.020236005370239216,
+        "Recall@10": 0.042907792645060804,
+        "Recall@20": 0.07684503498821303
+      },
+      "target_recall_by_popularity_rank": {
+        "1-100": {
+          "targets": 321076,
+          "share_of_targets": 0.24422071718480926,
+          "Recall@10": 0.1657364611493852,
+          "Recall@20": 0.2958427288243282,
+          "share_of_top10_slots": 0.9647265114016578
+        },
+        "101-1000": {
+          "targets": 595585,
+          "share_of_targets": 0.45302107863719066,
+          "Recall@10": 0.00030893994979725814,
+          "Recall@20": 0.0006162008781282268,
+          "share_of_top10_slots": 0.012691698383587397
+        },
+        "1001-5000": {
+          "targets": 303233,
+          "share_of_targets": 0.2306487583441343,
+          "Recall@10": 4.287132337179661e-05,
+          "Recall@20": 6.925367621597914e-05,
+          "share_of_top10_slots": 0.003784447643525914
+        },
+        "5001-end": {
+          "targets": 94802,
+          "share_of_targets": 0.07210944583386578,
+          "Recall@10": 0.0,
+          "Recall@20": 1.0548300668762262e-05,
+          "share_of_top10_slots": 0.018797342571228864
+        }
+      },
+      "top10_mean_log1p_popularity": 11.625521346175752,
+      "NDCG@10_by_user_train_reviews": {
+        "1-1": {
+          "users": 226415,
+          "NDCG@10": 0.02575754473263694
+        },
+        "2-3": {
+          "users": 246892,
+          "NDCG@10": 0.022504610503061014
+        },
+        "4-10": {
+          "users": 274136,
+          "NDCG@10": 0.018303667123604886
+        },
+        "11-50": {
+          "users": 147549,
+          "NDCG@10": 0.01299344274898858
+        },
+        "51-end": {
+          "users": 17770,
+          "NDCG@10": 0.008311219584912483
+        }
+      },
+      "spearman_item_mean_score_vs_popularity": 0.05200620814520594,
+      "spearman_item_vector_norm_vs_popularity": 0.07818696193151668,
+      "training_negatives": {
+        "explicit": {
+          "pairs": 1235812,
+          "positive_above_negative": 0.8017546358183931,
+          "mean_score": -0.26686644554138184,
+          "mean_negative_minus_positive": -1.186263084411621,
+          "bpr_gradient_mass": 386286.25,
+          "bpr_gradient_share": 0.3965643299477746
+        },
+        "unknown": {
+          "pairs": 12000000,
+          "positive_above_negative": 0.9324435,
+          "mean_score": -0.869783341884613,
+          "mean_negative_minus_positive": -2.0493664741516113,
+          "bpr_gradient_mass": 587795.9375,
+          "bpr_gradient_share": 0.6034356700522254
+        },
+        "mean_positive_score": 1.1795836687088013,
+        "infonce_tau0.5_softmax": {
+          "positive": 0.7409789581440414,
+          "explicit": 0.10080415641557447,
+          "unknown": 0.15821688544038387
+        }
+      }
+    },
+    "hybrid-infonce-t0p5": {
+      "all": {
+        "NDCG@10": 0.020026310849997626,
+        "Recall@10": 0.041073607104449184,
+        "Recall@20": 0.07676225543022272
+      },
+      "target_recall_by_popularity_rank": {
+        "1-100": {
+          "targets": 321076,
+          "share_of_targets": 0.24422071718480926,
+          "Recall@10": 0.15913054853056596,
+          "Recall@20": 0.2928683551557887,
+          "share_of_top10_slots": 0.9714956363214069
+        },
+        "101-1000": {
+          "targets": 595585,
+          "share_of_targets": 0.45302107863719066,
+          "Recall@10": 0.00041136025924091437,
+          "Recall@20": 0.0010964010174870085,
+          "share_of_top10_slots": 0.015314506958002195
+        },
+        "1001-5000": {
+          "targets": 303233,
+          "share_of_targets": 0.2306487583441343,
+          "Recall@10": 1.9786764633136894e-05,
+          "Recall@20": 4.616911747731942e-05,
+          "share_of_top10_slots": 0.002242534198400021
+        },
+        "5001-end": {
+          "targets": 94802,
+          "share_of_targets": 0.07210944583386578,
+          "Recall@10": 0.0,
+          "Recall@20": 1.0548300668762262e-05,
+          "share_of_top10_slots": 0.010947322522190888
+        }
+      },
+      "top10_mean_log1p_popularity": 11.638694439510685,
+      "NDCG@10_by_user_train_reviews": {
+        "1-1": {
+          "users": 226415,
+          "NDCG@10": 0.025497371127255888
+        },
+        "2-3": {
+          "users": 246892,
+          "NDCG@10": 0.022098406795729976
+        },
+        "4-10": {
+          "users": 274136,
+          "NDCG@10": 0.018130600913982765
+        },
+        "11-50": {
+          "users": 147549,
+          "NDCG@10": 0.0131340914044137
+        },
+        "51-end": {
+          "users": 17770,
+          "NDCG@10": 0.008000897292800119
+        }
+      },
+      "spearman_item_mean_score_vs_popularity": 0.0738403827606267,
+      "spearman_item_vector_norm_vs_popularity": 0.07804148686676167,
+      "training_negatives": {
+        "explicit": {
+          "pairs": 1235812,
+          "positive_above_negative": 0.8619595860859095,
+          "mean_score": -0.2051178514957428,
+          "mean_negative_minus_positive": -0.802705705165863,
+          "bpr_gradient_mass": 417613.46875,
+          "bpr_gradient_share": 0.3540710297649642
+        },
+        "unknown": {
+          "pairs": 12000000,
+          "positive_above_negative": 0.9487038333333333,
+          "mean_score": -0.5157815217971802,
+          "mean_negative_minus_positive": -1.2851685285568237,
+          "bpr_gradient_mass": 761848.9375,
+          "bpr_gradient_share": 0.6459289702350358
+        },
+        "mean_positive_score": 0.7693874835968018,
+        "infonce_tau0.5_softmax": {
+          "positive": 0.7150866366044974,
+          "explicit": 0.09787758923547352,
+          "unknown": 0.18703577416002926
+        }
+      }
+    }
+  },
+  "top10_overlap_with_infonce": {
+    "popularity": 0.36199688418229503,
+    "mf-bce": 0.7389392853777874,
+    "hybrid-bce": 0.7185935654639435,
+    "hybrid-bpr": 0.8256432673577558
+  },
+  "hits_only_infonce_vs_hybrid-bpr": {
+    "hits": 5908,
+    "median_popularity_rank": 35.0,
+    "share_top_100": 0.9746106973595126
+  },
+  "hits_only_hybrid-bpr_vs_infonce": {
+    "hits": 7975,
+    "median_popularity_rank": 6.0,
+    "share_top_100": 0.9879623824451411
+  },
+  "hits_only_infonce_vs_hybrid-bce": {
+    "hits": 8956,
+    "median_popularity_rank": 27.0,
+    "share_top_100": 0.9719740955783832
+  },
+  "hits_only_hybrid-bce_vs_infonce": {
+    "hits": 12529,
+    "median_popularity_rank": 30.0,
+    "share_top_100": 0.9992816665336419
+  },
+  "seconds": 4286.024626731873
+}

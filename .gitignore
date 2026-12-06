@@ -8,3 +8,8 @@ __pycache__/
 *.egg-info/
 
 .env
+
+.pytest_cache/
+
+# Smoke runs only check the pipeline end to end; they are never reported results.
+experiments/runs/*smoke*/

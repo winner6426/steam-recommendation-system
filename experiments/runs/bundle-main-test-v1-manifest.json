@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "stage": "test",
+  "cutoff": "2022-09-30",
+  "T1": "2022-06-30",
+  "T2": "2022-09-30",
+  "snapshot_identity": "7d911128c6ceffabe29f46b660be37eeda22be6750954dc077959c4c8e3095ac",
+  "config_hash": "87a5bc5659fc2662596472f14bc5e8d77bd0e1de449cc989930a2d8a146691c6",
+  "users": 912762,
+  "items": 45816,
+  "candidates": 45538,
+  "user_scope": "eligible users",
+  "models": {
+    "mf+bce": {
+      "trial": {
+        "architecture": "mf",
+        "name": "mf-bce",
+        "objective": "bce",
+        "optimizer": "adagrad",
+        "learning_rate": 0.03
+      },
+      "checkpoint": "mf-bce.pt",
+      "checkpoint_sha256": "712324f55242a1f2a355f7fcb2a7c6c5fa80e8f7af5e5dfc1a19ca8b4d270a4e",
+      "training_identity": "67165d6e6d746f5369efbf75bc0e3acc5ce5208e6156a59e2de5d04328509988",
+      "dimension": 64
+    },
+    "mf+bpr": {
+      "trial": {
+        "architecture": "mf",
+        "name": "mf-bpr",
+        "objective": "bpr",
+        "optimizer": "adagrad",
+        "learning_rate": 0.03
+      },
+      "checkpoint": "mf-bpr.pt",
+      "checkpoint_sha256": "5191a6d07eddeba791d4dcf1cb1ac474309fe00f4d2d6c92cd1bd2acbd0ddfb4",
+      "training_identity": "aea6e0511f63cf4a4417cf6a7df3099fa79171ae7dfb210c6a84854dc25c11fe",
+      "dimension": 64
+    },
+    "hybrid+bce": {
+      "trial": {
+        "architecture": "hybrid",
+        "name": "hybrid-bce",
+        "objective": "bce",
+        "id_dropout": 0.1,
+        "unseen_weight": 0.3,
+        "optimizer": "adagrad",
+        "learning_rate": 0.03,
+        "projection_learning_rate": 0.001
+      },
+      "checkpoint": "hybrid-bce.pt",
+      "checkpoint_sha256": "771694d425d6aaba74956285962cea3cd0009b42636035bc55b66fed4ce6d580",
+      "training_identity": "b1197bd3c1b1037dbc58b30f795e85a1e9a5edd07f2605b5187e7cbd9603472c",
+      "dimension": 64
+    },
+    "hybrid+bpr": {
+      "trial": {
+        "architecture": "hybrid",
+        "name": "hybrid-bpr",
+        "objective": "bpr",
+        "id_dropout": 0.1,
+        "unseen_weight": 0.3,
+        "optimizer": "adagrad",
+        "learning_rate": 0.03,
+        "projection_learning_rate": 0.001
+      },
+      "checkpoint": "hybrid-bpr.pt",
+      "checkpoint_sha256": "04ddd494a6a69c4cd9a3d826950896801bb68015e9d136e6862474bacc6749a6",
+      "training_identity": "f3336728df205ef041c2b6c2c7cd86f915998e42d2188356520fe717e02fe32f",
+      "dimension": 64
+    },
+    "hybrid+infonce": {
+      "trial": {
+        "architecture": "hybrid",
+        "name": "hybrid-infonce-t0p5",
+        "objective": "infonce",
+        "temperature": 0.5,
+        "id_dropout": 0.1,
+        "unseen_weight": 0.3,
+        "optimizer": "adagrad",
+        "learning_rate": 0.03,
+        "projection_learning_rate": 0.001
+      },
+      "checkpoint": "hybrid-infonce-t0p5.pt",
+      "checkpoint_sha256": "eefc9d757c84bb61eca80ccb2f87d133a817f9e9767447961d6065bfef900859",
+      "training_identity": "b7d041a71d491d9e3fb00f07a7d6093c2db279b20a3aedb50f5f63c0009ba526",
+      "dimension": 64
+    }
+  }
+}

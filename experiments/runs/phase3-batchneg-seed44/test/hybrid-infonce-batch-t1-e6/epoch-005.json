@@ -1,0 +1,62 @@
+{
+  "epoch": 5,
+  "trial": {
+    "architecture": "hybrid",
+    "name": "hybrid-infonce-batch-t1-e6",
+    "objective": "infonce",
+    "temperature": 1.0,
+    "batch_negatives": true,
+    "id_dropout": 0.1,
+    "unseen_weight": 0.3,
+    "optimizer": "adagrad",
+    "learning_rate": 0.03,
+    "projection_learning_rate": 0.001,
+    "epochs": 6
+  },
+  "identity": "7ab07dbefb06a29db31e0b114cb14198a2e2c7b9493fdeb5ee8c8e57fc9a7170",
+  "seed": 44,
+  "scope": "full",
+  "stage": "test",
+  "snapshot_hash": "7d911128c6ceffabe29f46b660be37eeda22be6750954dc077959c4c8e3095ac",
+  "training": {
+    "loss_sum": 201884.77941012383,
+    "steps": 37247,
+    "review_rows": 38140447,
+    "positive_rows": 32749726,
+    "false_rows": 5390721,
+    "batches": 37247,
+    "pairs": 216752798,
+    "positive_above_negative": 193909923,
+    "seconds": 118.44640188999983,
+    "negatives": "precomputed",
+    "sampler": {
+      "positive_rows": 32749726,
+      "explicit_draws": 20254442,
+      "unknown_draws": 196498356,
+      "no_negative_rows": 0,
+      "short_negative_rows": 24995512
+    },
+    "mean_loss": 5.420162144874053,
+    "positive_above_negative_rate": 0.8946132404712949
+  },
+  "item_vectors": {
+    "learned_games": 35865,
+    "unseen_games": 9673,
+    "id_norm_learned": 3.446152448654175,
+    "content_norm_learned": 2.930651903152466,
+    "content_norm_unseen_used": 0.6345618724822998,
+    "content_shared_ratio": 0.35005347354073524
+  },
+  "evaluation": null,
+  "runtime": {
+    "python": "3.13.16",
+    "numpy": "2.1.3",
+    "duckdb": "1.5.6",
+    "pyarrow": "23.0.1",
+    "sklearn": "1.6.1",
+    "torch": "2.11.0+cu130",
+    "cuda": "13.0",
+    "rss_bytes": 4458721280,
+    "timestamp_unix": 1796638865.5040781
+  }
+}

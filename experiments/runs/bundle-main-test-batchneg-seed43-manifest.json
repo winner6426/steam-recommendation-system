@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "stage": "test",
+  "cutoff": "2022-09-30",
+  "T1": "2022-06-30",
+  "T2": "2022-09-30",
+  "snapshot_identity": "7d911128c6ceffabe29f46b660be37eeda22be6750954dc077959c4c8e3095ac",
+  "config_hash": "2f214117bb3a28451c5712110806e30713f80b0daf5b22996d65775fd7ebc8ef",
+  "seed": 43,
+  "users": 912762,
+  "items": 45816,
+  "candidates": 45538,
+  "user_scope": "eligible users",
+  "models": {
+    "mf+bce": {
+      "trial": {
+        "architecture": "mf",
+        "name": "mf-bce-e6",
+        "objective": "bce",
+        "optimizer": "adagrad",
+        "learning_rate": 0.03,
+        "epochs": 6
+      },
+      "checkpoint": "mf-bce-e6.pt",
+      "checkpoint_sha256": "e1a688052c5100761284728a2f709c3e74f5bcb9098c8b4d32a6453c5ca2ef29",
+      "training_identity": "ef4b23b31ca4b0fab04a5b1c61d79af31cea44d1a706e7e22b3ae8c82f6570a0",
+      "dimension": 64
+    },
+    "hybrid+bpr+batch": {
+      "trial": {
+        "architecture": "hybrid",
+        "name": "hybrid-bpr-batch-e6",
+        "objective": "bpr",
+        "batch_negatives": true,
+        "id_dropout": 0.1,
+        "unseen_weight": 0.3,
+        "optimizer": "adagrad",
+        "learning_rate": 0.03,
+        "projection_learning_rate": 0.001,
+        "epochs": 6
+      },
+      "checkpoint": "hybrid-bpr-batch-e6.pt",
+      "checkpoint_sha256": "b2a5aef0e200aed5d010d40b4e386436141b5caf4536be7182417e5355f48047",
+      "training_identity": "77f91bd265cc747542c492acb18e756fd291dcfdda7c43514afaa31ac969c1f8",
+      "dimension": 64
+    },
+    "hybrid+infonce+batch": {
+      "trial": {
+        "architecture": "hybrid",
+        "name": "hybrid-infonce-batch-t1-e6",
+        "objective": "infonce",
+        "temperature": 1.0,
+        "batch_negatives": true,
+        "id_dropout": 0.1,
+        "unseen_weight": 0.3,
+        "optimizer": "adagrad",
+        "learning_rate": 0.03,
+        "projection_learning_rate": 0.001,
+        "epochs": 6
+      },
+      "checkpoint": "hybrid-infonce-batch-t1-e6.pt",
+      "checkpoint_sha256": "68109459a65f28a317ff1185011adcd231981cd8ed5f07b7d7f83ef18639b1a2",
+      "training_identity": "2fb038e0cd489f2ea2f14504f95b5032c3305a4aa5a0be1c67dcb1cfb33a0fc8",
+      "dimension": 64
+    }
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "epoch": 1,
+  "trial": {
+    "architecture": "hybrid",
+    "name": "hybrid-infonce-t0p5",
+    "objective": "infonce",
+    "temperature": 0.5,
+    "id_dropout": 0.1,
+    "unseen_weight": 0.3,
+    "optimizer": "adagrad",
+    "learning_rate": 0.03,
+    "projection_learning_rate": 0.001
+  },
+  "identity": "d5d699203a1d62df65069e57b747c53055d1fcaa651141bbb2c1dc67efcac409",
+  "seed": 42,
+  "scope": "full",
+  "stage": "validation",
+  "snapshot_hash": "719d8b5759d81666c0910cc1ee4c1fa476aac11071212e783fa3510500f9b16b",
+  "training": {
+    "loss_sum": 35584.70351809263,
+    "steps": 35106,
+    "review_rows": 35947823,
+    "positive_rows": 30891587,
+    "false_rows": 5056236,
+    "batches": 35106,
+    "pairs": 204201533,
+    "positive_above_negative": 133833525,
+    "seconds": 252.09631883199927,
+    "negatives": "precomputed",
+    "sampler": {
+      "positive_rows": 30891587,
+      "explicit_draws": 18852011,
+      "unknown_draws": 185349522,
+      "no_negative_rows": 0,
+      "short_negative_rows": 23690685
+    },
+    "mean_loss": 1.0136359459378064,
+    "positive_above_negative_rate": 0.6553992177913767
+  },
+  "item_vectors": {
+    "learned_games": 34303,
+    "unseen_games": 9383,
+    "id_norm_learned": 5.417201519012451,
+    "content_norm_learned": 1.3255867958068848,
+    "content_norm_unseen_used": 0.2922677993774414,
+    "content_shared_ratio": 0.6102490938345082
+  },
+  "evaluation": {
+    "scope": "full",
+    "ranking": "full-catalog",
+    "evaluation_coverage": {
+      "complete": true,
+      "expected_users": 640925,
+      "evaluated_users": 640925,
+      "candidate_items_per_user": 43686,
+      "sampled_candidates": false
+    },
+    "stage": "validation",
+    "cutoff": "2022-06-30",
+    "groups": {
+      "all": {
+        "Recall@10": 0.03207626334950394,
+        "NDCG@10": 0.015716859863813354,
+        "HitRate@10": 0.04659359519444553,
+        "Recall@20": 0.0661313222726932,
+        "NDCG@20": 0.024852721677952768,
+        "HitRate@20": 0.09081717829699262,
+        "users": 640925,
+        "targets": 976661,
+        "Coverage@10": 0.04392711623861191,
+        "Coverage@20": 0.11399533031177037
+      },
+      "warm_user": {
+        "Recall@10": 0.028718311822844737,
+        "NDCG@10": 0.014808995968696708,
+        "HitRate@10": 0.04799715458486739,
+        "Recall@20": 0.057994925706759244,
+        "NDCG@20": 0.022909390741005526,
+        "HitRate@20": 0.09049894098006607,
+        "users": 312081,
+        "targets": 557870
+      },
+      "warm_item": {
+        "Recall@10": 0.032109808724663465,
+        "NDCG@10": 0.01573256975276919,
+        "HitRate@10": 0.046635797890199816,
+        "Recall@20": 0.06620004967878969,
+        "NDCG@20": 0.024877614883293278,
+        "HitRate@20": 0.0908994370222302,
+        "users": 640345,
+        "targets": 974881
+      },
+      "sparse_user": {
+        "Recall@10": 0.03526304148865562,
+        "NDCG@10": 0.016578444907942046,
+        "HitRate@10": 0.04526158299984187,
+        "Recall@20": 0.07385296164179754,
+        "NDCG@20": 0.02669699027380434,
+        "HitRate@20": 0.09111919329530112,
+        "users": 328844,
+        "targets": 418791
+      },
+      "sparse_item": {
+        "Recall@10": 0.0,
+        "NDCG@10": 0.0,
+        "HitRate@10": 0.0,
+        "Recall@20": 0.0,
+        "NDCG@20": 0.0,
+        "HitRate@20": 0.0,
+        "users": 1227,
+        "targets": 1499
+      },
+      "natural_unseen_item": {
+        "Recall@10": 0.0,
+        "NDCG@10": 0.0,
+        "HitRate@10": 0.0,
+        "Recall@20": 0.0,
+        "NDCG@20": 0.0,
+        "HitRate@20": 0.0,
+        "users": 197,
+        "targets": 281
+      }
+    },
+    "target_audit": {
+      "already_reviewed": 1,
+      "accepted": 976661,
+      "no_train_positive": 21299,
+      "released_after_cutoff": 331300,
+      "unseen_user": 528879
+    },
+    "seconds": 377.5348714009997,
+    "examples": [
+      {
+        "user_idx": 22,
+        "app_ids": [
+          620,
+          1145360,
+          292030,
+          242760,
+          550,
+          960090,
+          440,
+          4000,
+          105600,
+          22380,
+          240,
+          319630,
+          374320,
+          379720,
+          548430,
+          48700,
+          255710,
+          1118200,
+          227300,
+          431960
+        ]
+      },
+      {
+        "user_idx": 33,
+        "app_ids": [
+          292030,
+          1145360,
+          242760,
+          620,
+          374320,
+          22380,
+          550,
+          4000,
+          105600,
+          255710,
+          960090,
+          548430,
+          431960,
+          294100,
+          379720,
+          227300,
+          319630,
+          814380,
+          240,
+          367520
+        ]
+      },
+      {
+        "user_idx": 63,
+        "app_ids": [
+          292030,
+          242760,
+          374320,
+          1145360,
+          4000,
+          550,
+          255710,
+          22380,
+          431960,
+          105600,
+          548430,
+          294100,
+          227300,
+          814380,
+          960090,
+          620,
+          1174180,
+          976730,
+          413150,
+          435150
+        ]
+      },
+      {
+        "user_idx": 70,
+        "app_ids": [
+          292030,
+          1145360,
+          374320,
+          550,
+          242760,
+          620,
+          4000,
+          22380,
+          105600,
+          431960,
+          960090,
+          255710,
+          548430,
+          294100,
+          814380,
+          227300,
+          319630,
+          379720,
+          413150,
+          240
+        ]
+      },
+      {
+        "user_idx": 77,
+        "app_ids": [
+          620,
+          292030,
+          1145360,
+          242760,
+          550,
+          22380,
+          4000,
+          374320,
+          960090,
+          105600,
+          440,
+          319630,
+          255710,
+          548430,
+          379720,
+          431960,
+          240,
+          294100,
+          227300,
+          1118200
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "python": "3.13.16",
+    "numpy": "2.1.3",
+    "duckdb": "1.5.6",
+    "pyarrow": "23.0.1",
+    "sklearn": "1.6.1",
+    "torch": "2.11.0+cu130",
+    "cuda": "13.0",
+    "rss_bytes": 2848124928,
+    "timestamp_unix": 1796310693.915536
+  }
+}

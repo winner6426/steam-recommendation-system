@@ -1,0 +1,42 @@
+{
+  "phase3_code_files": {
+    "configs/hybrid-infonce.yaml": "c264cb2ca9691aa2e5d2234d4208b39849ec730093dff952862a19692b2100c0",
+    "configs/hybrid.yaml": "0e981078c4c6cd828870326e38419ec2b8f2d6558a75d8f940dd6d12543e1ab3",
+    "configs/mf.yaml": "0c57823f6f3c5c8d16f520551f84f90828209561948a80a6f19f98061ed27511",
+    "scripts/build_content.py": "81b187f91f0bc08479f2804210749c4989c73639e2964043acef06b5ae2c9e0e",
+    "scripts/estimate_resources.py": "b235cb8152d15fffc012b9a16f434b63a11397029f396c22bb0402328e30f327",
+    "scripts/pilot_trials.py": "0c3ebeb3253fc2036a332db8d8c078fc27256204faee2240e3e82f4de24d0fd5",
+    "scripts/prepare_negatives.py": "e1f1a41698857a84874f0c49fa0ed35d48207f0baae4898105a8643d056b289e",
+    "scripts/prepare_snapshots.py": "7fee0fec278e987f30cafb836469a604b6aa2230be55b452f3a3ed82f5def4a2",
+    "scripts/run_experiments.py": "997a0a361f774411d19cbe36078a6a139a7d07da233b22101ffdf334d8863112",
+    "src/steamrec/__init__.py": "438bcc72bcfc44738a1584be2aecbd7edc89ee34fa7cfe378828f1f592c0774e",
+    "src/steamrec/common/__init__.py": "dea3b4ae0601a53b8b6af4420397ad8305aa81583c45c26724c82d6e2c348ea6",
+    "src/steamrec/common/utils.py": "771a4f9077b7716886e2bda80f5a0b402eefc25e52989c25467732a7b3750b44",
+    "src/steamrec/data/__init__.py": "818b6dd0f830f0405be44c2fc7f692893464a1b6da6f7a873250927f44dcafe6",
+    "src/steamrec/data/clean.py": "c1e6369d0f0747c5b2ecbc5bba8c595f4d23e09b1febb0ed230b56de952c2f26",
+    "src/steamrec/data/io.py": "34f8b4745a891a4e62dc1ea7e2a296d45313c425256a0a72fee0185a18e2d54a",
+    "src/steamrec/data/manifest.py": "ec2b987cf4c02d0b5e6db2d8dd40ac3df749d8f3127475d1b6db72e2f26a5c23",
+    "src/steamrec/data/negatives.py": "716616e2e6817e1f6e19fd77b4c7ef07e4293e07d1cc919d00591b4496b5d7a6",
+    "src/steamrec/data/sampling.py": "1b6321936167248cdc30adbfc9a3f42fcd8659fb057675eb2621f9e378c499e8",
+    "src/steamrec/data/snapshot.py": "ceed2f1183c9638ad72862ae5f2947b2315c9b7f22b32323f3fa02e8f3c8aea6",
+    "src/steamrec/data/split.py": "50d83d3d67d2c9f848a890599d2332e86bb01dcf9380b655ab1f24f9d3901438",
+    "src/steamrec/data/validate.py": "d96850ca4c42584a980f6ba04cf296fbff026382e7fc14b358f30d9b686ab125",
+    "src/steamrec/evaluation/__init__.py": "c6ec4da41510415ad0ef5f876dd2b56963da62d0613993b8af615e327a600308",
+    "src/steamrec/evaluation/ranking.py": "f4f48f9204c829504d6167c469d8610b57130eca8d455ec8fae511c6d090dd83",
+    "src/steamrec/features/__init__.py": "c6ec4da41510415ad0ef5f876dd2b56963da62d0613993b8af615e327a600308",
+    "src/steamrec/features/content.py": "187e5529e1a5896cc4248c7b058d37a011b39b4eef3ddfabe28c67497b291f5b",
+    "src/steamrec/losses/__init__.py": "c6ec4da41510415ad0ef5f876dd2b56963da62d0613993b8af615e327a600308",
+    "src/steamrec/losses/objectives.py": "bffa983a408c7222106ee62f958c5c3033e219b4dfdc8cc96f8181e58b71d56a",
+    "src/steamrec/models/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/steamrec/models/hybrid.py": "6181350441aec1c464b5db94df20aff4e22c9634697e77fd2164322b05054713",
+    "src/steamrec/models/matrix_factorization.py": "2feb35ac3b84ce0b283f5ad3259ff0f6e242fe240f53311c499f7040a1fcefb1",
+    "src/steamrec/training/__init__.py": "c6ec4da41510415ad0ef5f876dd2b56963da62d0613993b8af615e327a600308",
+    "src/steamrec/training/engine.py": "4e43ae75fbeec26d1383673237cfc7572208dafb39fdfde5d5cbe446afc18261",
+    "src/steamrec/training/suite.py": "ab720c88ef355985cef454b86da97645689053177b724dc11ed67d4d1be0f5be"
+  },
+  "added_files": {
+    "src/steamrec/serving/__init__.py": "cea4e8c0c26439723b1b75f7c9ff9e6b34bf8daf66b300ddbfe4b48c6dae1200",
+    "src/steamrec/serving/bundle.py": "5ebd477326e60a9935bffcb1c7cbc44b512e6590a04afd8a36a8c2820c6f5501",
+    "scripts/export_bundle.py": "7a1d249e0ff3ec7650baf24d238d405ed4e75a04fd5b08546f937ee99763b9b5"
+  }
+}

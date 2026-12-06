@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "run": "blend-recent",
+  "selection_metric": "NDCG@10",
+  "identity": {
+    "config_hash": "87a5bc5659fc2662596472f14bc5e8d77bd0e1de449cc989930a2d8a146691c6",
+    "blend_hash": "f1a14d94f633a29c72cb20e009d97b424de9b580897bd38e291f3110d2f7982c",
+    "models_locked": "0e929fea01eaa61835075b971c8d93dc96371a46a615f1190b204cd7fbd1ad76",
+    "baseline_locked": "a4503b8b7a8f854fffb7a3035f585ac89bce519233074e535c321660f2937b0c",
+    "smoke": null
+  },
+  "blend": {
+    "locked_run": "phase3",
+    "baseline_run": "baseline-recent",
+    "families": [
+      "mf+bce",
+      "hybrid+bpr",
+      "hybrid+infonce"
+    ],
+    "prior": "log1p",
+    "alphas": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ]
+  },
+  "recent": {
+    "kind": "window",
+    "days": 60
+  },
+  "validation_snapshot_hash": "719d8b5759d81666c0910cc1ee4c1fa476aac11071212e783fa3510500f9b16b",
+  "selected": {
+    "mf+bce": {
+      "trial": {
+        "architecture": "mf",
+        "name": "mf-bce",
+        "objective": "bce",
+        "optimizer": "adagrad",
+        "learning_rate": 0.03
+      },
+      "epoch": 3,
+      "alpha": 0.6,
+      "validation_metric": 0.03256975382109351,
+      "alpha0_metric": 0.02232479359306334,
+      "locked_run_metric": 0.02232479359306334
+    },
+    "hybrid+bpr": {
+      "trial": {
+        "architecture": "hybrid",
+        "name": "hybrid-bpr",
+        "objective": "bpr",
+        "id_dropout": 0.1,
+        "unseen_weight": 0.3,
+        "optimizer": "adagrad",
+        "learning_rate": 0.03,
+        "projection_learning_rate": 0.001
+      },
+      "epoch": 3,
+      "alpha": 0.8,
+      "validation_metric": 0.03345813312821301,
+      "alpha0_metric": 0.021080640136166787,
+      "locked_run_metric": 0.021080640136166787
+    },
+    "hybrid+infonce": {
+      "trial": {
+        "architecture": "hybrid",
+        "name": "hybrid-infonce-t0p5",
+        "objective": "infonce",
+        "temperature": 0.5,
+        "id_dropout": 0.1,
+        "unseen_weight": 0.3,
+        "optimizer": "adagrad",
+        "learning_rate": 0.03,
+        "projection_learning_rate": 0.001
+      },
+      "epoch": 3,
+      "alpha": 0.7,
+      "validation_metric": 0.032428985439434684,
+      "alpha0_metric": 0.021200607982781495,
+      "locked_run_metric": 0.021201058994719423
+    }
+  },
+  "scope": "full"
+}

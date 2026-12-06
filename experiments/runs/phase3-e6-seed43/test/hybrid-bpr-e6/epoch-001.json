@@ -1,0 +1,60 @@
+{
+  "epoch": 1,
+  "trial": {
+    "architecture": "hybrid",
+    "name": "hybrid-bpr-e6",
+    "objective": "bpr",
+    "id_dropout": 0.1,
+    "unseen_weight": 0.3,
+    "optimizer": "adagrad",
+    "learning_rate": 0.03,
+    "projection_learning_rate": 0.001,
+    "epochs": 6
+  },
+  "identity": "fd21fd544e43a3592106746689cc5be3ba824b3e4b55b38b65a7e84840cd9349",
+  "seed": 43,
+  "scope": "full",
+  "stage": "test",
+  "snapshot_hash": "7d911128c6ceffabe29f46b660be37eeda22be6750954dc077959c4c8e3095ac",
+  "training": {
+    "loss_sum": 24387.977010309696,
+    "steps": 37247,
+    "review_rows": 38140447,
+    "positive_rows": 32749726,
+    "false_rows": 5390721,
+    "batches": 37247,
+    "pairs": 216752798,
+    "positive_above_negative": 137087845,
+    "seconds": 273.336572102,
+    "negatives": "precomputed",
+    "sampler": {
+      "positive_rows": 32749726,
+      "explicit_draws": 20254442,
+      "unknown_draws": 196498356,
+      "no_negative_rows": 0,
+      "short_negative_rows": 24995512
+    },
+    "mean_loss": 0.6547635248559533,
+    "positive_above_negative_rate": 0.6324617087526593
+  },
+  "item_vectors": {
+    "learned_games": 35865,
+    "unseen_games": 9673,
+    "id_norm_learned": 6.501579284667969,
+    "content_norm_learned": 1.6012989282608032,
+    "content_norm_unseen_used": 0.3228936195373535,
+    "content_shared_ratio": 0.6958288603342443
+  },
+  "evaluation": null,
+  "runtime": {
+    "python": "3.13.16",
+    "numpy": "2.1.3",
+    "duckdb": "1.5.6",
+    "pyarrow": "23.0.1",
+    "sklearn": "1.6.1",
+    "torch": "2.11.0+cu130",
+    "cuda": "13.0",
+    "rss_bytes": 3790270464,
+    "timestamp_unix": 1796454950.849483
+  }
+}

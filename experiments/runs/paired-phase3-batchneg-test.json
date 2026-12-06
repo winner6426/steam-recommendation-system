@@ -1,0 +1,564 @@
+{
+  "version": 1,
+  "stage": "test",
+  "source": {
+    "per_user_dir": "C:/Users/trant/AppData/Local/Temp/claude/006e838643893704/37552753-f1d2-4ba6-9609-0672f9e2e591/scratchpad/pu-batchneg",
+    "note": "per-user metrics written by the evaluator"
+  },
+  "users": 912762,
+  "primary": "hybrid-infonce-batch minus hybrid-bpr-batch",
+  "primary_metric": "NDCG@10",
+  "means": {
+    "hybrid-bpr": {
+      "NDCG@10": 0.020163157254123848,
+      "Recall@10": 0.04327665402359892,
+      "NDCG@20": 0.028751861494165695,
+      "Recall@20": 0.0755276717593222
+    },
+    "hybrid-bpr-batch": {
+      "NDCG@10": 0.035329122935562,
+      "Recall@10": 0.06301866673817383,
+      "NDCG@20": 0.04403485584617254,
+      "Recall@20": 0.09538536296819784
+    },
+    "hybrid-infonce": {
+      "NDCG@10": 0.020494609106109053,
+      "Recall@10": 0.042332884503087725,
+      "NDCG@20": 0.02941531637314913,
+      "Recall@20": 0.0760000151145509
+    },
+    "hybrid-infonce-batch": {
+      "NDCG@10": 0.039265239306281896,
+      "Recall@10": 0.07104053128305914,
+      "NDCG@20": 0.04901243070465776,
+      "Recall@20": 0.10730389261199352
+    },
+    "mf-bce": {
+      "NDCG@10": 0.02092657542608348,
+      "Recall@10": 0.04564530517151425,
+      "NDCG@20": 0.0291296798224147,
+      "Recall@20": 0.07637651437323366
+    },
+    "recent-window-60d": {
+      "NDCG@10": 0.03724135989150271,
+      "Recall@10": 0.07674777245084669,
+      "NDCG@20": 0.048528287825042836,
+      "Recall@20": 0.11881123941861771
+    }
+  },
+  "official_check": {},
+  "per_user": {
+    "hybrid-infonce-batch minus hybrid-bpr-batch": {
+      "NDCG@10": {
+        "users": 912762,
+        "mean_a": 0.035329122935562,
+        "mean_b": 0.039265239306281896,
+        "mean_difference": 0.003936116370719896,
+        "relative_difference": 0.11141279612004842,
+        "bootstrap_ci": [
+          0.0037920038922518075,
+          0.004077529215277731
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 52.679674186965265,
+        "t_pvalue": 0.0,
+        "wilcoxon_pvalue": 0.0,
+        "wins_b": 40271,
+        "ties": 840271,
+        "wins_a": 32220
+      },
+      "Recall@10": {
+        "users": 912762,
+        "mean_a": 0.06301866673817383,
+        "mean_b": 0.07104053128305914,
+        "mean_difference": 0.008021864544885314,
+        "relative_difference": 0.12729346652499132,
+        "bootstrap_ci": [
+          0.00771766143518946,
+          0.008300491319667987
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 53.23165019349955,
+        "t_pvalue": 0.0,
+        "wilcoxon_pvalue": 0.0,
+        "wins_b": 19125,
+        "ties": 883632,
+        "wins_a": 10005
+      },
+      "NDCG@20": {
+        "users": 912762,
+        "mean_a": 0.04403485584617254,
+        "mean_b": 0.04901243070465776,
+        "mean_difference": 0.00497757485848522,
+        "relative_difference": 0.11303715574483628,
+        "bootstrap_ci": [
+          0.00484317686243013,
+          0.005122552686038556
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 70.43666887244362,
+        "t_pvalue": 0.0,
+        "wilcoxon_pvalue": 0.0,
+        "wins_b": 64071,
+        "ties": 799638,
+        "wins_a": 49053
+      },
+      "Recall@20": {
+        "users": 912762,
+        "mean_a": 0.09538536296819784,
+        "mean_b": 0.10730389261199352,
+        "mean_difference": 0.011918529643795679,
+        "relative_difference": 0.12495134759585075,
+        "bootstrap_ci": [
+          0.01158989456696849,
+          0.012258132803001042
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 70.82089903053244,
+        "t_pvalue": 0.0,
+        "wilcoxon_pvalue": 0.0,
+        "wins_b": 25168,
+        "ties": 876161,
+        "wins_a": 11433
+      }
+    },
+    "hybrid-infonce minus hybrid-bpr": {
+      "NDCG@10": {
+        "users": 912762,
+        "mean_a": 0.020163157254123848,
+        "mean_b": 0.020494609106109053,
+        "mean_difference": 0.00033145185198520235,
+        "relative_difference": 0.01643848965753677,
+        "bootstrap_ci": [
+          0.0002599238279146563,
+          0.000401944354777735
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 9.075208740385388,
+        "t_pvalue": 1.136758852858615e-19,
+        "wilcoxon_pvalue": 0.0005179906153466912,
+        "wins_b": 17160,
+        "ties": 875252,
+        "wins_a": 20350,
+        "wilcoxon_pvalue_holm": 0.0005179906153466912
+      },
+      "Recall@10": {
+        "users": 912762,
+        "mean_a": 0.04327665402359892,
+        "mean_b": 0.042332884503087725,
+        "mean_difference": -0.0009437695205111883,
+        "relative_difference": -0.02180782090954969,
+        "bootstrap_ci": [
+          -0.0011031763474461025,
+          -0.0007936376368608861
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": -11.445454589900574,
+        "t_pvalue": 2.4898722672833452e-30,
+        "wilcoxon_pvalue": 9.469985767344947e-31,
+        "wins_b": 3863,
+        "ties": 904179,
+        "wins_a": 4720,
+        "wilcoxon_pvalue_holm": 9.469985767344947e-31
+      },
+      "NDCG@20": {
+        "users": 912762,
+        "mean_a": 0.028751861494165695,
+        "mean_b": 0.02941531637314913,
+        "mean_difference": 0.0006634548789834342,
+        "relative_difference": 0.023075197378717962,
+        "bootstrap_ci": [
+          0.0005981310334891438,
+          0.0007270030699562885
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 19.038831137084166,
+        "t_pvalue": 8.431802636500554e-81,
+        "wilcoxon_pvalue": 0.0012567512946996928,
+        "wins_b": 33661,
+        "ties": 841095,
+        "wins_a": 38006,
+        "wilcoxon_pvalue_holm": 0.0012567512946996928
+      },
+      "Recall@20": {
+        "users": 912762,
+        "mean_a": 0.0755276717593222,
+        "mean_b": 0.0760000151145509,
+        "mean_difference": 0.00047234335522870194,
+        "relative_difference": 0.006253911238438271,
+        "bootstrap_ci": [
+          0.0002976189484062159,
+          0.0006660187650707692
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 4.909135737133059,
+        "t_pvalue": 9.149438887819797e-07,
+        "wilcoxon_pvalue": 7.745097622471338e-07,
+        "wins_b": 6026,
+        "ties": 901139,
+        "wins_a": 5597,
+        "wilcoxon_pvalue_holm": 7.745097622471338e-07
+      }
+    },
+    "hybrid-infonce-batch minus hybrid-infonce": {
+      "NDCG@10": {
+        "users": 912762,
+        "mean_a": 0.020494609106109053,
+        "mean_b": 0.039265239306281896,
+        "mean_difference": 0.018770630200172844,
+        "relative_difference": 0.9158813472845245,
+        "bootstrap_ci": [
+          0.018416804265713668,
+          0.019094097708675598
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 110.32737655975004,
+        "t_pvalue": 0.0,
+        "wilcoxon_pvalue": 0.0,
+        "wins_b": 77859,
+        "ties": 793816,
+        "wins_a": 41087,
+        "wilcoxon_pvalue_holm": 0.0
+      },
+      "Recall@10": {
+        "users": 912762,
+        "mean_a": 0.042332884503087725,
+        "mean_b": 0.07104053128305914,
+        "mean_difference": 0.028707646779971414,
+        "relative_difference": 0.6781405783458366,
+        "bootstrap_ci": [
+          0.028107493641505478,
+          0.02930059440309085
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 95.94265847202448,
+        "t_pvalue": 0.0,
+        "wilcoxon_pvalue": 0.0,
+        "wins_b": 69953,
+        "ties": 805850,
+        "wins_a": 36959,
+        "wilcoxon_pvalue_holm": 0.0
+      },
+      "NDCG@20": {
+        "users": 912762,
+        "mean_a": 0.02941531637314913,
+        "mean_b": 0.04901243070465776,
+        "mean_difference": 0.01959711433150863,
+        "relative_difference": 0.6662214365777569,
+        "bootstrap_ci": [
+          0.019260523837945846,
+          0.01993327444423885
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 113.01048107041245,
+        "t_pvalue": 0.0,
+        "wilcoxon_pvalue": 0.0,
+        "wins_b": 113293,
+        "ties": 731725,
+        "wins_a": 67744,
+        "wilcoxon_pvalue_holm": 0.0
+      },
+      "Recall@20": {
+        "users": 912762,
+        "mean_a": 0.0760000151145509,
+        "mean_b": 0.10730389261199352,
+        "mean_difference": 0.031303877497442616,
+        "relative_difference": 0.4118930430508454,
+        "bootstrap_ci": [
+          0.030567624968406808,
+          0.03201477807635423
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 86.01491065689443,
+        "t_pvalue": 0.0,
+        "wilcoxon_pvalue": 0.0,
+        "wins_b": 95465,
+        "ties": 758084,
+        "wins_a": 59213,
+        "wilcoxon_pvalue_holm": 0.0
+      }
+    },
+    "hybrid-bpr-batch minus hybrid-bpr": {
+      "NDCG@10": {
+        "users": 912762,
+        "mean_a": 0.020163157254123848,
+        "mean_b": 0.035329122935562,
+        "mean_difference": 0.015165965681438149,
+        "relative_difference": 0.7521622477222086,
+        "bootstrap_ci": [
+          0.01484737258322434,
+          0.01547617925214201
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 93.55793627766698,
+        "t_pvalue": 0.0,
+        "wilcoxon_pvalue": 0.0,
+        "wins_b": 70051,
+        "ties": 800605,
+        "wins_a": 42106,
+        "wilcoxon_pvalue_holm": 0.0
+      },
+      "Recall@10": {
+        "users": 912762,
+        "mean_a": 0.04327665402359892,
+        "mean_b": 0.06301866673817383,
+        "mean_difference": 0.01974201271457491,
+        "relative_difference": 0.4561815870471298,
+        "bootstrap_ci": [
+          0.019169067267401405,
+          0.02028768514980335
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 67.96840542380671,
+        "t_pvalue": 0.0,
+        "wilcoxon_pvalue": 0.0,
+        "wins_b": 62131,
+        "ties": 811859,
+        "wins_a": 38772,
+        "wilcoxon_pvalue_holm": 0.0
+      },
+      "NDCG@20": {
+        "users": 912762,
+        "mean_a": 0.028751861494165695,
+        "mean_b": 0.04403485584617254,
+        "mean_difference": 0.015282994352006843,
+        "relative_difference": 0.5315479957743973,
+        "bootstrap_ci": [
+          0.014962345362906243,
+          0.0156159087021725
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 91.88503233870729,
+        "t_pvalue": 0.0,
+        "wilcoxon_pvalue": 0.0,
+        "wins_b": 101983,
+        "ties": 741583,
+        "wins_a": 69196,
+        "wilcoxon_pvalue_holm": 0.0
+      },
+      "Recall@20": {
+        "users": 912762,
+        "mean_a": 0.0755276717593222,
+        "mean_b": 0.09538536296819784,
+        "mean_difference": 0.01985769120887564,
+        "relative_difference": 0.26291941412088676,
+        "bootstrap_ci": [
+          0.0191553352887543,
+          0.020556014505404965
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 55.89430149750909,
+        "t_pvalue": 0.0,
+        "wilcoxon_pvalue": 0.0,
+        "wins_b": 85608,
+        "ties": 765246,
+        "wins_a": 61908,
+        "wilcoxon_pvalue_holm": 0.0
+      }
+    },
+    "hybrid-infonce-batch minus mf-bce": {
+      "NDCG@10": {
+        "users": 912762,
+        "mean_a": 0.02092657542608348,
+        "mean_b": 0.039265239306281896,
+        "mean_difference": 0.018338663880198412,
+        "relative_difference": 0.8763337290888302,
+        "bootstrap_ci": [
+          0.018013812522103885,
+          0.01864517236223508
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 110.98065364273285,
+        "t_pvalue": 0.0,
+        "wilcoxon_pvalue": 0.0,
+        "wins_b": 77501,
+        "ties": 792094,
+        "wins_a": 43167,
+        "wilcoxon_pvalue_holm": 0.0
+      },
+      "Recall@10": {
+        "users": 912762,
+        "mean_a": 0.04564530517151425,
+        "mean_b": 0.07104053128305914,
+        "mean_difference": 0.025395226111544888,
+        "relative_difference": 0.5563600903996853,
+        "bootstrap_ci": [
+          0.024790506614118107,
+          0.025961617954797126
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 84.70430389165857,
+        "t_pvalue": 0.0,
+        "wilcoxon_pvalue": 0.0,
+        "wins_b": 68124,
+        "ties": 805632,
+        "wins_a": 39006,
+        "wilcoxon_pvalue_holm": 0.0
+      },
+      "NDCG@20": {
+        "users": 912762,
+        "mean_a": 0.0291296798224147,
+        "mean_b": 0.04901243070465776,
+        "mean_difference": 0.019882750882243058,
+        "relative_difference": 0.6825598840583096,
+        "bootstrap_ci": [
+          0.019548132902825463,
+          0.020224547286925066
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 117.34189076413455,
+        "t_pvalue": 0.0,
+        "wilcoxon_pvalue": 0.0,
+        "wins_b": 112723,
+        "ties": 732265,
+        "wins_a": 67774,
+        "wilcoxon_pvalue_holm": 0.0
+      },
+      "Recall@20": {
+        "users": 912762,
+        "mean_a": 0.07637651437323366,
+        "mean_b": 0.10730389261199352,
+        "mean_difference": 0.030927378238759868,
+        "relative_difference": 0.4049330935374349,
+        "bootstrap_ci": [
+          0.0302123204979328,
+          0.0316182851462471
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 85.22674588753891,
+        "t_pvalue": 0.0,
+        "wilcoxon_pvalue": 0.0,
+        "wins_b": 94645,
+        "ties": 759104,
+        "wins_a": 59013,
+        "wilcoxon_pvalue_holm": 0.0
+      }
+    },
+    "hybrid-infonce-batch minus recent-window-60d": {
+      "NDCG@10": {
+        "users": 912762,
+        "mean_a": 0.03724135989150271,
+        "mean_b": 0.039265239306281896,
+        "mean_difference": 0.0020238794147791847,
+        "relative_difference": 0.05434493854884632,
+        "bootstrap_ci": [
+          0.0016430212678594013,
+          0.0023729178578377934
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 10.271302034208237,
+        "t_pvalue": 9.521013365621658e-25,
+        "wilcoxon_pvalue": 5.173611527575601e-08,
+        "wins_b": 76769,
+        "ties": 761815,
+        "wins_a": 74178,
+        "wilcoxon_pvalue_holm": 1.0347223055151202e-07
+      },
+      "Recall@10": {
+        "users": 912762,
+        "mean_a": 0.07674777245084669,
+        "mean_b": 0.07104053128305914,
+        "mean_difference": -0.005707241167787539,
+        "relative_difference": -0.07436360672803574,
+        "bootstrap_ci": [
+          -0.006354368079468615,
+          -0.005058978348762566
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": -16.3723788344644,
+        "t_pvalue": 3.072374427355879e-60,
+        "wilcoxon_pvalue": 3.9724261213973243e-79,
+        "wins_b": 67439,
+        "ties": 776016,
+        "wins_a": 69307,
+        "wilcoxon_pvalue_holm": 7.944852242794649e-79
+      },
+      "NDCG@20": {
+        "users": 912762,
+        "mean_a": 0.048528287825042836,
+        "mean_b": 0.04901243070465776,
+        "mean_difference": 0.0004841428796149258,
+        "relative_difference": 0.009976508574965336,
+        "bootstrap_ci": [
+          9.381329022625437e-05,
+          0.0008519372403994536
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": 2.391038002932947,
+        "t_pvalue": 0.016801015044517264,
+        "wilcoxon_pvalue": 1.162032493610416e-05,
+        "wins_b": 110240,
+        "ties": 690104,
+        "wins_a": 112418,
+        "wilcoxon_pvalue_holm": 2.324064987220832e-05
+      },
+      "Recall@20": {
+        "users": 912762,
+        "mean_a": 0.11881123941861771,
+        "mean_b": 0.10730389261199352,
+        "mean_difference": -0.011507346806624184,
+        "relative_difference": -0.09685402545191346,
+        "bootstrap_ci": [
+          -0.012302368664696625,
+          -0.010701425628071306
+        ],
+        "bootstrap_samples": 1000,
+        "bootstrap_seed": 0,
+        "confidence": 0.95,
+        "t_statistic": -27.52235682657559,
+        "t_pvalue": 1.1100871751917233e-166,
+        "wilcoxon_pvalue": 2.4090533211956672e-191,
+        "wins_b": 93337,
+        "ties": 718082,
+        "wins_a": 101343,
+        "wilcoxon_pvalue_holm": 4.8181066423913343e-191
+      }
+    }
+  }
+}

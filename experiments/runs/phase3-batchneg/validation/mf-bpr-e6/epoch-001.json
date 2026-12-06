@@ -1,0 +1,265 @@
+{
+  "epoch": 1,
+  "trial": {
+    "architecture": "mf",
+    "name": "mf-bpr-e6",
+    "objective": "bpr",
+    "optimizer": "adagrad",
+    "learning_rate": 0.03,
+    "epochs": 6
+  },
+  "identity": "7c3d6c7ba65e1e3f45af2cc07076c474785971a279751b96b2737027127c060f",
+  "seed": 42,
+  "scope": "full",
+  "stage": "validation",
+  "snapshot_hash": "719d8b5759d81666c0910cc1ee4c1fa476aac11071212e783fa3510500f9b16b",
+  "training": {
+    "loss_sum": 23137.394501447678,
+    "steps": 35106,
+    "review_rows": 35947823,
+    "positive_rows": 30891587,
+    "false_rows": 5056236,
+    "batches": 35106,
+    "pairs": 204201533,
+    "positive_above_negative": 127738167,
+    "seconds": 71.15367580500015,
+    "negatives": "precomputed",
+    "sampler": {
+      "positive_rows": 30891587,
+      "explicit_draws": 18852011,
+      "unknown_draws": 185349522,
+      "no_negative_rows": 0,
+      "short_negative_rows": 23690685
+    },
+    "mean_loss": 0.6590723665882663,
+    "positive_above_negative_rate": 0.6255495006494393
+  },
+  "item_vectors": {
+    "learned_games": 34303,
+    "unseen_games": 9383,
+    "id_norm_learned": 6.393373012542725
+  },
+  "evaluation": {
+    "scope": "full",
+    "ranking": "full-catalog",
+    "evaluation_coverage": {
+      "complete": true,
+      "expected_users": 640925,
+      "evaluated_users": 640925,
+      "candidate_items_per_user": 43686,
+      "sampled_candidates": false
+    },
+    "stage": "validation",
+    "cutoff": "2022-06-30",
+    "groups": {
+      "all": {
+        "Recall@10": 0.03437399833303556,
+        "NDCG@10": 0.017419280067206312,
+        "HitRate@10": 0.04952529547138901,
+        "Recall@20": 0.06604846439258868,
+        "NDCG@20": 0.025823904313937215,
+        "HitRate@20": 0.09056285836876389,
+        "users": 640925,
+        "targets": 976661,
+        "Coverage@10": 0.02117383143341116,
+        "Coverage@20": 0.03552625555097743
+      },
+      "warm_user": {
+        "Recall@10": 0.03094335485936579,
+        "NDCG@10": 0.016404504593956315,
+        "HitRate@10": 0.05103803179302809,
+        "Recall@20": 0.05841256980819281,
+        "NDCG@20": 0.02390830936554973,
+        "HitRate@20": 0.09101483268766762,
+        "users": 312081,
+        "targets": 557870
+      },
+      "warm_item": {
+        "Recall@10": 0.034410384916343906,
+        "NDCG@10": 0.017436791110685815,
+        "HitRate@10": 0.04957015358908089,
+        "Recall@20": 0.06611836843207684,
+        "NDCG@20": 0.025850024851885426,
+        "HitRate@20": 0.09064488674074132,
+        "users": 640345,
+        "targets": 974881
+      },
+      "sparse_user": {
+        "Recall@10": 0.03762976290805123,
+        "NDCG@10": 0.018382326814196236,
+        "HitRate@10": 0.04808967169843452,
+        "Recall@20": 0.07329511513821113,
+        "NDCG@20": 0.02764185077818495,
+        "HitRate@20": 0.09013392368417851,
+        "users": 328844,
+        "targets": 418791
+      },
+      "sparse_item": {
+        "Recall@10": 0.0,
+        "NDCG@10": 0.0,
+        "HitRate@10": 0.0,
+        "Recall@20": 0.0,
+        "NDCG@20": 0.0,
+        "HitRate@20": 0.0,
+        "users": 1227,
+        "targets": 1499
+      },
+      "natural_unseen_item": {
+        "Recall@10": 0.0,
+        "NDCG@10": 0.0,
+        "HitRate@10": 0.0,
+        "Recall@20": 0.0,
+        "NDCG@20": 0.0,
+        "HitRate@20": 0.0,
+        "users": 197,
+        "targets": 281
+      }
+    },
+    "target_audit": {
+      "already_reviewed": 1,
+      "accepted": 976661,
+      "no_train_positive": 21299,
+      "released_after_cutoff": 331300,
+      "unseen_user": 528879
+    },
+    "seconds": 183.38880987799985,
+    "examples": [
+      {
+        "user_idx": 22,
+        "app_ids": [
+          440,
+          620,
+          242760,
+          1145360,
+          292030,
+          374320,
+          22380,
+          960090,
+          550,
+          4000,
+          105600,
+          319630,
+          379720,
+          255710,
+          548430,
+          814380,
+          240,
+          1118200,
+          427520,
+          227300
+        ]
+      },
+      {
+        "user_idx": 33,
+        "app_ids": [
+          292030,
+          242760,
+          374320,
+          22380,
+          1145360,
+          620,
+          550,
+          4000,
+          440,
+          255710,
+          105600,
+          960090,
+          379720,
+          227300,
+          814380,
+          548430,
+          431960,
+          319630,
+          294100,
+          230410
+        ]
+      },
+      {
+        "user_idx": 63,
+        "app_ids": [
+          242760,
+          292030,
+          1145360,
+          620,
+          22380,
+          374320,
+          440,
+          550,
+          4000,
+          960090,
+          319630,
+          105600,
+          255710,
+          379720,
+          548430,
+          227300,
+          814380,
+          427520,
+          294100,
+          892970
+        ]
+      },
+      {
+        "user_idx": 70,
+        "app_ids": [
+          292030,
+          242760,
+          374320,
+          1145360,
+          22380,
+          620,
+          550,
+          4000,
+          440,
+          960090,
+          105600,
+          255710,
+          814380,
+          431960,
+          227300,
+          548430,
+          319630,
+          294100,
+          379720,
+          230410
+        ]
+      },
+      {
+        "user_idx": 77,
+        "app_ids": [
+          440,
+          242760,
+          292030,
+          1145360,
+          620,
+          374320,
+          22380,
+          550,
+          4000,
+          960090,
+          255710,
+          105600,
+          319630,
+          814380,
+          379720,
+          548430,
+          227300,
+          1118200,
+          431960,
+          294100
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "python": "3.13.16",
+    "numpy": "2.1.3",
+    "duckdb": "1.5.6",
+    "pyarrow": "23.0.1",
+    "sklearn": "1.6.1",
+    "torch": "2.11.0+cu130",
+    "cuda": "13.0",
+    "rss_bytes": 3228344320,
+    "timestamp_unix": 1796362567.303173
+  }
+}

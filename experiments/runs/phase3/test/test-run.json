@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "locked_identity": "0e929fea01eaa61835075b971c8d93dc96371a46a615f1190b204cd7fbd1ad76",
+  "snapshot_hash": "7d911128c6ceffabe29f46b660be37eeda22be6750954dc077959c4c8e3095ac",
+  "content": {
+    "version": 1,
+    "cutoff": "2022-09-30",
+    "config": {
+      "dimensions": 128,
+      "max_features": 50000,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 1
+    },
+    "fit_candidate_count": 45538,
+    "fit_nonempty_count": 44795,
+    "zero_vector_items": 768,
+    "shape": [
+      45816,
+      128
+    ],
+    "snapshot_hash": "7d911128c6ceffabe29f46b660be37eeda22be6750954dc077959c4c8e3095ac",
+    "limitation": "description/tags are current snapshot; historical text unavailable",
+    "files": {
+      "content.npy": {
+        "bytes": 23457920,
+        "sha256": "0f2e5cb7c94c97260e6a6b366a44fb98a33968f826c006e2094c289e19064843",
+        "mtime_ns": 1795933793934519909
+      },
+      "encoder.joblib": {
+        "bytes": 27410704,
+        "sha256": "1a49f68ab3bbcf83b8f21959ecfc3104790e84d14cee5157e602ee2543a08790",
+        "mtime_ns": 1795933794857155052
+      }
+    }
+  },
+  "save_checkpoints": true
+}
