@@ -1,0 +1,17 @@
+# Online test (live user study): team-draft interleaving of two models for new users.
+# Run: python scripts/serve_online.py --host 0.0.0.0     Analyse: python scripts/analyze_online.py
+# Changing arms/k/pool/rounds/picks/bundle needs a new `study` name (the log refuses a changed design).
+bundle: artifacts/bundles/main-test-batchneg-seed43   # same bundle as the demo (test snapshot, trained to T2)
+database: data/processed/steamrec.duckdb             # game titles/tags for display and search (read-only)
+host: 127.0.0.1          # 0.0.0.0 to let phones/laptops on the same Wi-Fi join
+port: 8100
+study: interleave-infonce-vs-bpr-v1
+log_dir: artifacts/online   # <log_dir>/<study>/log.sqlite; artifacts/ is not committed
+arms: [hybrid+infonce+batch, hybrid+bpr+batch]   # first = treatment (Phase 3 best), second = control
+k: 10            # games shown per round
+pool: 30         # games each arm ranks before interleaving
+rounds: 3        # rounds per participant
+min_picks: 1     # games + tags picked per round
+max_picks: 5
+allow_tags: false   # games only: in a manual check, tag picks pulled both arms' lists off topic
+min_tag_games: 20

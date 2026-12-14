@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SteamRec · Thử nghiệm gợi ý game</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="brand">STEAM<b>REC</b> · thử nghiệm</span>
+      <span id="progress" class="progress"></span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section id="intro" class="panel">
+      <h1>Giúp nhóm đánh giá hệ gợi ý game</h1>
+      <p>Bạn sẽ làm <b class="js-rounds">3</b> vòng, mỗi vòng khoảng 1–2 phút:</p>
+      <ol>
+        <li>Chọn <b class="js-picks">1–5</b> game mà bạn thích<span class="js-tagnote"> (hoặc thể loại/tag)</span>.</li>
+        <li>Hệ thống gợi ý <b class="js-k">10</b> game.</li>
+        <li>Với mỗi game, chọn <b>👍 Muốn chơi/thích</b>, <b>✓ Đã chơi rồi</b> hoặc <b>👎 Không hứng thú</b>.</li>
+      </ol>
+      <p class="muted">Mỗi vòng nên chọn một nhóm game khác nhau (ví dụ vòng 1 game hành động, vòng 2 game chiến thuật).
+        Không cần đăng nhập. Nhóm chỉ lưu một mã ẩn danh, các lựa chọn và đánh giá của bạn; không lưu tên, IP hay tài khoản Steam.
+        Dữ liệu chỉ dùng cho báo cáo môn học.</p>
+      <label class="field">Bạn chơi game trên máy tính ở mức nào?
+        <select id="gamer-level">
+          <option value="">— không muốn trả lời —</option>
+          <option value="it">Ít hoặc gần như không chơi</option>
+          <option value="thinh-thoang">Thỉnh thoảng</option>
+          <option value="thuong-xuyen">Thường xuyên</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="consent"> Tôi đồng ý tham gia và cho phép lưu các đánh giá ẩn danh ở trên.</label>
+      <button id="start-btn" class="btn btn-primary" disabled>Bắt đầu</button>
+    </section>
+
+    <section id="pick" class="panel hidden">
+      <h2>Vòng <span class="js-round">1</span>: chọn game bạn thích</h2>
+      <p class="muted">Chọn từ <b class="js-picks">1–5</b> mục: gõ tên game để tìm rồi bấm vào game<span class="js-tagnote">, hoặc bấm vào tag</span>.
+        Nên chọn game bạn đã chơi và thích.</p>
+      <div id="picked" class="chips"></div>
+      <input id="search" placeholder="Tìm game theo tên…" autocomplete="off">
+      <div id="results" class="results"></div>
+      <details class="tags-box">
+        <summary>Hoặc chọn theo tag (thể loại)</summary>
+        <div id="tags" class="chips"></div>
+      </details>
+      <button id="recommend-btn" class="btn btn-primary" disabled>Xem gợi ý</button>
+    </section>
+
+    <section id="rate" class="panel hidden">
+      <h2>Vòng <span class="js-round">1</span>: đánh giá từng game</h2>
+      <p class="muted">Đánh giá theo cảm nhận thật của bạn; bấm vào ảnh để xem trang Steam nếu chưa biết game.</p>
+      <div id="cards" class="cards"></div>
+      <button id="submit-btn" class="btn btn-primary" disabled>Gửi đánh giá</button>
+      <span id="remaining" class="muted"></span>
+    </section>
+
+    <section id="done" class="panel hidden">
+      <h1>Cảm ơn bạn! 🎉</h1>
+      <p>Bạn đã hoàn thành thử nghiệm. Có thể đóng trang này.</p>
+    </section>
+
+    <div id="error" class="error hidden"></div>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

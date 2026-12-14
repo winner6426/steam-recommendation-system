@@ -1,0 +1,18 @@
+# Alternative online study: Phase 3 Hybrid vs Phase 1 pure CF, for new users (see docs/online-test.md).
+# In a check over 300 random picks of popular games, these two arms shared 0.02 of 10 top games on
+# average (InfoNCE vs BPR+batch in configs/online.yaml: 8.1 of 10), so fewer people can separate them.
+# Run: python scripts/serve_online.py --config configs/online-mf.yaml --host 0.0.0.0
+bundle: artifacts/bundles/main-test-batchneg-seed43
+database: data/processed/steamrec.duckdb
+host: 127.0.0.1
+port: 8100
+study: interleave-infonce-vs-mfbce-v1
+log_dir: artifacts/online
+arms: [hybrid+infonce+batch, mf+bce]   # Hybrid: content-similar games; MF: games co-reviewed by the same people
+k: 10
+pool: 30
+rounds: 3
+min_picks: 1
+max_picks: 5
+allow_tags: false
+min_tag_games: 20

@@ -46,6 +46,15 @@ Demo cần hai thứ **không có trong Git** (quá lớn), đường dẫn đ�
 | `artifacts/bundles/main-test-batchneg-seed43/` | ~430 MB | `scripts/export_bundle.py` từ checkpoint đã train |
 | `data/processed/steamrec.duckdb` | ~650 MB | `python scripts/prepare_data.py --config configs/data.json` từ dataset gốc trong `data/` |
 
+## Online test (interleaving với người thật)
+
+```powershell
+python scripts/serve_online.py --host 0.0.0.0     # người tham gia cùng Wi-Fi mở địa chỉ được in ra
+python scripts/analyze_online.py                  # sau buổi test
+```
+
+Module riêng `src/steamrec/online/`, dùng cùng bundle và database với demo. Thiết kế, cách chạy buổi test, cách chọn cặp mô hình và giới hạn có trong [docs/online-test.md](docs/online-test.md).
+
 ## Chạy test
 
 ```powershell
@@ -59,7 +68,7 @@ Test dùng dữ liệu giả lập nhỏ, không cần `data/` hay `artifacts/`.
 ```
 configs/        protocol, trial của từng phase, cấu hình demo
 scripts/        chuẩn bị dữ liệu, train/đánh giá, kiểm định, export bundle, demo
-src/steamrec/   data, features, models, losses, training, evaluation, baselines, serving
+src/steamrec/   data, features, models, losses, training, evaluation, baselines, serving, online
 tests/          unit test
 experiments/    manifest dữ liệu và kết quả từng run (experiments/runs/)
 ```
