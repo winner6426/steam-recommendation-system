@@ -202,6 +202,39 @@ class ServingTests(unittest.TestCase):
             status, body = get("/api/search?q=&n=3")
             self.assertEqual((status, len(json.loads(body)["games"])), (200, 3))
             self.assertEqual(json.loads(get("/api/tags")[1]), {"tags": []})  # fixture has no store tags
+            # list pages: every user / every game, with counts of the dataset's reviews
+            status, body = get("/api/users?size=2&page=1&sort=id")
+            body = json.loads(body)
+            total_users = demo.query("SELECT count(*) FROM users")[0][0]
+            self.assertEqual((status, body["total"], len(body["users"])), (200, total_users, 2))
+            ids = [u["user_id"] for u in body["users"]]
+            self.assertEqual(ids, sorted(ids))
+            for u in body["users"]:
+                n = demo.query("SELECT count(*) FROM interactions WHERE user_id = ?", [u["user_id"]])[0][0]
+                self.assertEqual((u["reviews"], u["before_cutoff"] + u["after_cutoff"]), (n, n))
+                self.assertEqual(u["in_bundle"], demo.bundle.row(u["user_id"]) is not None)
+            body = json.loads(get("/api/users?bundle=1&size=200")[1])
+            self.assertEqual(body["total"], len(demo.bundle.user_ids))
+            self.assertTrue(all(u["in_bundle"] for u in body["users"]))
+            body = json.loads(get("/api/users?q=3&size=200")[1])
+            self.assertTrue(body["users"] and all("3" in str(u["user_id"]) for u in body["users"]))
+            self.assertEqual(get("/api/users?q=abc")[0], 400)
+            self.assertEqual(get("/api/users?sort=nope")[0], 400)
+            status, body = get("/api/games?size=3&page=2")
+            body = json.loads(body)
+            self.assertEqual((status, body["total"], len(body["games"])), (200, len(demo.catalog.games), 3))
+            body = json.loads(get("/api/games?size=200")[1])
+            counts = [g["reviews"] for g in body["games"]]
+            self.assertEqual(counts, sorted(counts, reverse=True))
+            self.assertEqual(sum(counts), demo.query("SELECT count(*) FROM interactions")[0][0])
+            first = body["games"][0]
+            body = json.loads(get(f"/api/games?q={first['app_id']}")[1])
+            self.assertIn(first["app_id"], [g["app_id"] for g in body["games"]])
+            body = json.loads(get("/api/games?scope=learned&size=200")[1])
+            self.assertTrue(all(g["learned"] and g["candidate"] for g in body["games"]))
+            self.assertEqual(get("/api/games?scope=nope")[0], 400)
+            self.assertEqual(json.loads(get(f"/api/game?id={first['app_id']}")[1])["reviews"], first["reviews"])
+            self.assertEqual(get("/api/catalog_tags")[0], 200)
             self.assertEqual(plain(" The Witcher®  3:	Wild Hunt™ "), "the witcher 3: wild hunt")
             self.assertEqual(get("/")[0], 200)
             self.assertEqual(get("/app.js")[0], 200)

@@ -5,7 +5,10 @@ Pure standard library HTTP (no web framework). JSON API:
   GET /api/sample?n=8                random bundle users with history and later reviews
   GET /api/user?id=<user_id>         the user's reviews (before / after the bundle cutoff)
   GET /api/recommend?id=&model=&k=   top-k games, never one reviewed up to the cutoff
-  GET /api/game?id=<app_id>          one game of the catalog
+  GET /api/game?id=<app_id>          one game of the catalog, with this dataset's review counts
+  GET /api/users?q=&sort=&bundle=&page=&size=   every user of users.csv (q: digits of user_id)
+  GET /api/games?q=&tag=&scope=&sort=&page=&size=   every catalog game (q: title or app_id)
+  GET /api/catalog_tags              store tags of the catalog with their game counts
   GET /api/search?q=&n=10            candidate games whose title contains q (most popular first)
   GET /api/tags                      store tags a new user can pick (enough games with a learned ID)
   GET /api/onboard?game=&tag=&k=     new user: games similar to the picked games/tags (repeat game=
@@ -24,6 +27,7 @@ from urllib.parse import parse_qs, urlparse
 
 import duckdb
 import numpy as np
+import pyarrow as pa
 
 from steamrec.serving.bundle import POPULARITY, Bundle
 
@@ -63,6 +67,7 @@ class Catalog:
         rows = con.execute(f"SELECT g.app_id, {', '.join(pick)} "
                            "FROM games g LEFT JOIN content c USING (app_id)").fetchall()
         self.games = {}
+        self.all_tags = {}  # app_id -> every store tag (cards show the first 8)
         for (app_id, title, release, win, mac, linux, rating, ratio, reviews, price, original,
              discount, tags, description) in rows:
             self.games[int(app_id)] = {
@@ -72,6 +77,7 @@ class Catalog:
                 "rating": rating, "positive_ratio": ratio, "user_reviews": reviews,
                 "price": price, "price_original": original, "discount": discount,
                 "tags": list(tags or [])[:8], "description": description or ""}
+            self.all_tags[int(app_id)] = frozenset(tags or ())
 
     def card(self, app_id, full=False):
         game = self.games.get(int(app_id)) or {"app_id": int(app_id), "title": f"App {app_id}", "tags": []}
@@ -112,6 +118,32 @@ class Demo:
                     self.tag_games.setdefault(tag, []).append(app)
         minimum = int(config.get("min_tag_games", 20))
         self.tag_games = {t: g for t, g in self.tag_games.items() if len(g) >= minimum}
+        self._build_game_table(candidates, learned, popularity)
+        # user listing: its own cursor (a registered table is visible to one connection only)
+        self.users_con = self.con.cursor()
+        self.users_con.register("bundle_users", pa.table({"user_id": np.asarray(self.bundle.user_ids)}))
+        self.users_lock = threading.Lock()
+
+    def _build_game_table(self, candidates, learned, popularity):
+        """Rows of the games page: catalog metadata plus counts of this dataset's reviews."""
+        stats = {int(a): (int(n), int(p), int(b)) for a, n, p, b in self.query(
+            "SELECT app_id, count(*), sum(is_recommended::INT), sum((date <= ?)::INT) "
+            "FROM interactions GROUP BY app_id", [self.cutoff])}
+        rank = {a: r for r, (a, _) in enumerate(self.searchable, start=1)}
+        self.game_rows = []
+        counts = {}
+        for app_id, game in self.catalog.games.items():
+            n, positive, before = stats.get(app_id, (0, 0, 0))
+            row = {k: v for k, v in game.items() if k != "description"}
+            row.update({"reviews": n, "positive": positive, "before_cutoff": before, "after_cutoff": n - before,
+                        "candidate": app_id in learned, "learned": bool(learned.get(app_id, False)),
+                        "popularity": popularity.get(app_id), "popularity_rank": rank.get(app_id),
+                        "search": plain(game["title"])})
+            self.game_rows.append(row)
+            for tag in self.catalog.all_tags[app_id]:
+                counts[tag] = counts.get(tag, 0) + 1
+        self.game_stats = {r["app_id"]: r for r in self.game_rows}
+        self.catalog_tags = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
 
     def query(self, sql, params=()):
         cursor = self.con.cursor()  # one cursor per call: safe across server threads
@@ -168,6 +200,81 @@ class Demo:
                 if len(found) == n:
                     break
         return {"games": found}
+
+    USER_SORTS = {"reviews": "u.reviews DESC NULLS LAST, u.user_id", "products": "u.products DESC NULLS LAST, u.user_id",
+                  "id": "u.user_id"}
+
+    def users_page(self, text="", sort="reviews", bundle_only=False, page=1, size=50):
+        """One page of every user in users.csv, with this dataset's review counts for that page."""
+        text = text.strip()
+        if text and not text.isdigit():
+            raise ValueError("Tìm user theo user_id (chỉ gồm chữ số)")
+        if sort not in self.USER_SORTS:
+            raise ValueError(f"sort phải là một trong {', '.join(self.USER_SORTS)}")
+        where, params = [], []
+        if text:
+            where.append("CAST(u.user_id AS VARCHAR) LIKE ?")
+            params.append(f"%{text}%")
+        source = "users u" + (" SEMI JOIN bundle_users b USING (user_id)" if bundle_only else "")
+        clause = f" WHERE {' AND '.join(where)}" if where else ""
+        with self.users_lock:
+            con = self.users_con
+            total = con.execute(f"SELECT count(*) FROM {source}{clause}", params).fetchone()[0]
+            rows = con.execute(f"SELECT u.user_id, u.products, u.reviews FROM {source}{clause} "
+                               f"ORDER BY {self.USER_SORTS[sort]} LIMIT ? OFFSET ?",
+                               [*params, size, (page - 1) * size]).fetchall()
+            ids = [int(r[0]) for r in rows]
+            stats = {int(r[0]): r[1:] for r in con.execute(
+                "SELECT user_id, count(*), sum(is_recommended::INT), sum((date <= ?)::INT), min(date), max(date), "
+                "sum(hours) FROM interactions WHERE user_id IN (SELECT unnest(?::BIGINT[])) GROUP BY user_id",
+                [self.cutoff, ids]).fetchall()} if ids else {}
+        users = []
+        for user_id, products, reviews in rows:
+            n, positive, before, first, last, hours = stats.get(int(user_id), (0, 0, 0, None, None, None))
+            row = self.bundle.row(user_id)
+            users.append({"user_id": int(user_id), "products": products, "reviews_total": reviews,
+                          "in_bundle": row is not None, "reviews": n, "positive": positive or 0,
+                          "before_cutoff": before or 0, "after_cutoff": n - (before or 0),
+                          "targets": None if row is None else len(self.bundle.items_of("targets", row)),
+                          "first_review": first.isoformat() if first else None,
+                          "last_review": last.isoformat() if last else None,
+                          "hours": None if hours is None else round(float(hours), 1)})
+        return {"total": int(total), "page": page, "size": size, "cutoff": self.bundle.manifest["cutoff"],
+                "users": users}
+
+    GAME_SORTS = {
+        "reviews": lambda g: (-g["reviews"], g["app_id"]),
+        "popularity": lambda g: (g["popularity_rank"] is None, g["popularity_rank"] or 0, g["app_id"]),
+        "release": lambda g: (g["release"] is None, -date.fromisoformat(g["release"]).toordinal()
+                              if g["release"] else 0, g["app_id"]),  # newest first
+        "title": lambda g: (g["search"], g["app_id"]),
+        "price": lambda g: (g["price"] is None, g["price"] or 0, g["app_id"]),
+        "positive_ratio": lambda g: (g["positive_ratio"] is None, -(g["positive_ratio"] or 0), g["app_id"]),
+    }
+    GAME_SCOPES = ("all", "candidate", "learned")
+
+    def games_page(self, text="", tag="", scope="all", sort="reviews", page=1, size=50):
+        """One page of every catalog game, filtered by title/app_id, tag and scope."""
+        if sort not in self.GAME_SORTS:
+            raise ValueError(f"sort phải là một trong {', '.join(self.GAME_SORTS)}")
+        if scope not in self.GAME_SCOPES:
+            raise ValueError(f"scope phải là một trong {', '.join(self.GAME_SCOPES)}")
+        text = plain(text)
+        found = [g for g in self.game_rows
+                 if (not text or text in g["search"] or (text.isdigit() and text in str(g["app_id"])))
+                 and (not tag or tag in self.catalog.all_tags[g["app_id"]])
+                 and (scope == "all" or g[scope])]
+        found.sort(key=self.GAME_SORTS[sort])
+        chosen = found[(page - 1) * size: page * size]
+        return {"total": len(found), "page": page, "size": size, "cutoff": self.bundle.manifest["cutoff"],
+                "games": [{k: v for k, v in g.items() if k != "search"} for g in chosen]}
+
+    def catalog_tag_list(self):
+        return {"tags": [{"tag": t, "games": n} for t, n in self.catalog_tags]}
+
+    def game(self, app_id):
+        stats = {k: v for k, v in self.game_stats[app_id].items() if k != "search"}
+        return {**stats, **self.catalog.card(app_id, full=True)}
 
     def tags(self):
         return {"tags": [{"tag": t, "games": len(g)}
@@ -294,7 +401,18 @@ def handler_for(demo):
                     app_id = self.integer(params, "id")
                     if app_id not in demo.catalog.games:
                         return self.error(HTTPStatus.NOT_FOUND, "Không có game này")
-                    return self.send(HTTPStatus.OK, demo.catalog.card(app_id, full=True))
+                    return self.send(HTTPStatus.OK, demo.game(app_id))
+                if name == "users":
+                    return self.send(HTTPStatus.OK, demo.users_page(
+                        params.get("q", "")[:20], params.get("sort", "reviews"), params.get("bundle") == "1",
+                        self.integer(params, "page", 1, 1, 10**6), self.integer(params, "size", 50, 1, 200)))
+                if name == "games":
+                    return self.send(HTTPStatus.OK, demo.games_page(
+                        params.get("q", "")[:100], params.get("tag", ""), params.get("scope", "all"),
+                        params.get("sort", "reviews"), self.integer(params, "page", 1, 1, 10**6),
+                        self.integer(params, "size", 50, 1, 200)))
+                if name == "catalog_tags":
+                    return self.send(HTTPStatus.OK, demo.catalog_tag_list())
             except ValueError as exc:
                 return self.error(HTTPStatus.BAD_REQUEST, str(exc))
             return self.error(HTTPStatus.NOT_FOUND, "Không có API này")

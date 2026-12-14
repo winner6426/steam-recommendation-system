@@ -1,6 +1,6 @@
 "use strict";
 
-const state = { info: null, user: null, recs: null, filter: "all", picks: { games: [], tags: [] } };
+const state = { info: null, user: null, recs: null, picks: { games: [], tags: [] } };
 const MAX_PICKS = 5;
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) =>
@@ -65,14 +65,6 @@ function tags(list, n = 4) {
   return `<div class="tags">${(list || []).slice(0, n).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>`;
 }
 
-function ribbon(item) {
-  if (item.hit) return `<span class="hit-ribbon" title="User đã review tích cực game này sau cutoff">✓ TRÚNG · review 👍 sau cutoff</span>`;
-  if (item.later_review && !item.later_review.recommended) {
-    return `<span class="hit-ribbon neg" title="User đã review không recommend game này sau cutoff">review 👎 sau cutoff</span>`;
-  }
-  return "";
-}
-
 function year(game) { return game.release ? game.release.slice(0, 4) : "—"; }
 
 /* ---------- landing ---------- */
@@ -84,7 +76,7 @@ async function loadSamples() {
       <div class="sample-user" data-user="${u.user_id}">
         <div class="avatar" data-avatar="${u.user_id}"></div>
         <div><b>User ${u.user_id}</b>
-        <span>${u.reviews_before} review trước cutoff · ${u.positives_after} 👍 sau cutoff</span></div>
+        <span>Xem gợi ý</span></div>
       </div>`).join("");
     box.querySelectorAll("[data-avatar]").forEach((el) => avatar(el, el.dataset.avatar));
     box.querySelectorAll(".sample-user").forEach((el) =>
@@ -107,6 +99,7 @@ async function openUser(userId) {
     renderProfile(user);
     renderReviews();
     await loadRecs();
+    showView("home");
     $("landing").classList.add("hidden");
     $("onboard").classList.add("hidden");
     ["profile", "recs", "reviews"].forEach((id) => $(id).classList.remove("hidden"));
@@ -121,13 +114,10 @@ async function openUser(userId) {
 function renderProfile(u) {
   avatar($("avatar"), u.user_id);
   $("profile-name").textContent = `User ${u.user_id}`;
-  $("profile-sub").textContent = `Cutoff của mô hình: ${u.cutoff} · review sau ngày này là dữ liệu mô hình chưa thấy`;
-  $("profile-badges").innerHTML = u.in_bundle
-    ? `<span class="badge ok">Có embedding trong bundle</span>`
-    : `<span class="badge warn">Không có trong bundle → gợi ý theo độ phổ biến</span>`;
+  $("profile-sub").textContent = "";
+  $("profile-badges").innerHTML = "";
   const stat = (v, label) => `<div class="stat"><b>${v ?? "—"}</b><span>${label}</span></div>`;
-  $("profile-stats").innerHTML = stat(u.reviews_total, "review (tổng)") + stat(u.before_cutoff, "trước cutoff")
-    + stat(u.after_cutoff, "sau cutoff") + stat(u.products, "sản phẩm sở hữu");
+  $("profile-stats").innerHTML = stat(u.reviews_total, "review") + stat(u.products, "sản phẩm sở hữu");
 }
 
 async function loadRecs() {
@@ -145,23 +135,26 @@ async function loadRecs() {
   }
 }
 
+function renderModelInfo(r) {
+  const box = $("model-info");
+  box.classList.toggle("fallback", !!r.fallback);
+  const lines = [];
+  if (r.fallback) lines.push(`⚠ ${esc(r.fallback)}`);
+  if (r.targets) lines.push(`${r.hits} / ${r.targets} game user review 👍 sau ${esc(r.cutoff)} nằm trong danh sách.`);
+  box.innerHTML = lines.join("<br>");
+  box.classList.toggle("hidden", !lines.length);
+}
+
 function renderRecs(r) {
-  const summary = $("rec-summary");
-  const note = state.info.models.find((m) => m.name === r.used_model)?.note || r.used_model;
-  summary.classList.toggle("fallback", !!r.fallback);
-  summary.innerHTML = r.fallback
-    ? `⚠ ${esc(r.fallback)}`
-    : `<b>${esc(note)}</b> · Top ${r.items.length} game, đã loại các game user review đến ${esc(r.cutoff)}.
-       <br>${r.hits} / ${r.targets} game user review 👍 sau cutoff nằm trong danh sách này.`;
-  if (r.fallback && r.targets) summary.innerHTML += `<br>${r.hits} / ${r.targets} game user review 👍 sau cutoff nằm trong danh sách này.`;
+  renderModelInfo(r);
   const [first, ...rest] = r.items;
   $("featured").innerHTML = first ? `
-    <div class="featured-media">${image("header", first)}<span class="rank-flag">#1 GỢI Ý</span>${ribbon(first)}</div>
+    <div class="featured-media">${image("header", first)}<span class="rank-flag">#1 GỢI Ý</span></div>
     <div class="featured-info">
       <h3>${esc(first.title)}</h3>
       ${tags(first.tags, 6)}
       <div class="meta-line">Phát hành ${esc(first.release || "—")} · ${esc(first.rating || "")}</div>
-      <div class="bottom"><span class="score">score ${first.score}</span>${price(first)}</div>
+      <div class="bottom"><span></span>${price(first)}</div>
     </div>` : `<div class="empty">Không còn game nào để gợi ý.</div>`;
   $("featured").onclick = first ? () => openGame(first.app_id) : null;
   renderGrid($("rec-grid"), rest);
@@ -170,11 +163,11 @@ function renderRecs(r) {
 function card(g) {
   return `
     <div class="card" data-app="${g.app_id}">
-      <div class="card-media">${image("header", g)}<span class="rank-flag">#${g.rank}</span>${ribbon(g)}</div>
+      <div class="card-media">${image("header", g)}<span class="rank-flag">#${g.rank}</span></div>
       <div class="card-body">
         <div class="card-title">${esc(g.title)}</div>
         ${tags(g.tags, 3)}
-        <div class="card-foot"><span class="score">${year(g)} · score ${g.score}</span>${price(g)}</div>
+        <div class="card-foot"><span class="score">${year(g)}</span>${price(g)}</div>
       </div>
     </div>`;
 }
@@ -254,9 +247,12 @@ async function loadOnboard() {
     const r = await api(`/api/onboard?${query}`);
     if (mine !== loadOnboard.seq) return;
     const skipped = r.ignored.length
-      ? `<br>Bỏ qua (không có dữ liệu để so sánh): ${r.ignored.map((g) => esc(g.title)).join(", ")}.` : "";
-    $("onboard-summary").classList.toggle("fallback", r.mode === "popularity");
-    $("onboard-summary").innerHTML = `${r.mode === "popularity" ? "" : "<b>Gợi ý cho người chơi mới</b> · "}${esc(r.note)}${skipped}`;
+      ? ` Bỏ qua: ${r.ignored.map((g) => esc(g.title)).join(", ")}.` : "";
+    const picked = state.picks.games.length || state.picks.tags.length;
+    $("onboard-summary").classList.remove("fallback");
+    $("onboard-summary").innerHTML = (r.mode === "popularity"
+      ? (picked ? "Chưa đủ dữ liệu cho lựa chọn này, hiển thị game phổ biến nhất." : "Game phổ biến nhất.")
+      : "<b>Game giống với lựa chọn của bạn.</b>") + skipped;
     renderGrid($("onboard-grid"), r.items);
   } catch (err) {
     toast(err.message);
@@ -267,8 +263,7 @@ async function loadOnboard() {
 loadOnboard.seq = 0;
 
 function renderReviews() {
-  const all = state.user?.reviews || [];
-  const list = all.filter((r) => state.filter === "all" || (state.filter === "after") === r.after_cutoff);
+  const list = state.user?.reviews || [];
   const box = $("review-list");
   if (!list.length) {
     box.innerHTML = `<div class="empty">Không có review nào trong mục này.</div>`;
@@ -278,8 +273,7 @@ function renderReviews() {
     <div class="review" data-app="${r.app_id}">
       <div>${image("capsule", r)}</div>
       <div>
-        <div class="review-title">${esc(r.title)}
-          <span class="when ${r.after_cutoff ? "after" : "before"}">${r.after_cutoff ? "sau cutoff · mô hình chưa thấy" : "trước cutoff · dùng để train"}</span></div>
+        <div class="review-title">${esc(r.title)}</div>
         <div class="review-meta">Đăng ngày ${esc(r.date)}${r.helpful ? ` · ${r.helpful} người thấy hữu ích` : ""}${r.funny ? ` · ${r.funny} người thấy vui` : ""}</div>
         ${tags(r.tags, 4)}
       </div>
@@ -290,6 +284,121 @@ function renderReviews() {
       </div>
     </div>`).join("");
   box.querySelectorAll(".review").forEach((el) => el.addEventListener("click", () => openGame(el.dataset.app)));
+}
+
+/* ---------- views: home, all users, all games ---------- */
+const VIEWS = ["home", "users", "games"];
+const lists = {
+  users: { page: 1, loaded: false, seq: 0 },
+  games: { page: 1, loaded: false, seq: 0 },
+};
+const num = (v) => (v == null ? "—" : Number(v).toLocaleString("vi-VN"));
+
+function showView(view) {
+  VIEWS.forEach((v) => $(`view-${v}`).classList.toggle("hidden", v !== view));
+  document.body.classList.toggle("wide", view !== "home");  // list tables get more width
+  document.querySelectorAll(".nav-link").forEach((a) =>
+    a.classList.toggle("active", view !== "home" && a.dataset.view === view));
+  if (view !== "home" && !lists[view].loaded) loadList(view);
+}
+
+function route() {
+  const hash = location.hash.slice(1);
+  if (hash === "users" || hash === "games") { showView(hash); window.scrollTo({ top: 0 }); return; }
+  showView("home");
+  if (hash) document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
+}
+
+function pager(view, total, page, size) {
+  const pages = Math.max(1, Math.ceil(total / size));
+  const box = $(`${view}-pager`);
+  const btn = (p, label, off = false) =>
+    `<button type="button" class="btn" data-page="${p}" ${off ? "disabled" : ""}>${label}</button>`;
+  box.innerHTML = `${btn(1, "« Đầu", page <= 1)}${btn(page - 1, "‹ Trước", page <= 1)}
+    <span class="muted">Trang <input type="number" min="1" max="${pages}" value="${page}" class="page-input"> / ${num(pages)}</span>
+    ${btn(page + 1, "Sau ›", page >= pages)}${btn(pages, "Cuối »", page >= pages)}`;
+  box.querySelectorAll("button[data-page]").forEach((b) => b.addEventListener("click", () => loadList(view, Number(b.dataset.page))));
+  box.querySelector(".page-input").addEventListener("change", (e) => {
+    const p = Math.min(pages, Math.max(1, Number(e.target.value) || 1));
+    loadList(view, p);
+  });
+}
+
+async function loadList(view, page = 1) {
+  const st = lists[view];
+  const mine = ++st.seq;
+  const q = (id) => encodeURIComponent($(id).value.trim());
+  const url = view === "users"
+    ? `/api/users?q=${q("users-q")}&sort=${q("users-sort")}&page=${page}&size=50`
+    : `/api/games?q=${q("games-q")}&tag=${q("games-tag")}&sort=${q("games-sort")}&page=${page}&size=50`;
+  $(`view-${view}`).classList.add("loading");
+  try {
+    const r = await api(url);
+    if (mine !== st.seq) return;
+    st.page = page; st.loaded = true;
+    $(`${view}-total`).textContent = `${num(r.total)} ${view === "users" ? "user" : "game"} khớp`;
+    (view === "users" ? renderUsers : renderGames)(r);
+    pager(view, r.total, r.page, r.size);
+    window.scrollTo({ top: 0 });
+  } catch (err) {
+    toast(err.message);
+  } finally {
+    if (mine === st.seq) $(`view-${view}`).classList.remove("loading");
+  }
+}
+
+function renderUsers(r) {
+  const table = $("users-table");
+  if (!r.users.length) { table.innerHTML = `<tr><td class="empty">Không có user nào khớp.</td></tr>`; return; }
+  table.innerHTML = `<thead><tr>
+      <th>#</th><th>User</th><th class="n">Sản phẩm</th><th class="n">Review (Steam)</th>
+      <th class="n">Review trong dataset</th><th class="n">👍</th><th class="n">👎</th>
+      <th class="n">Giờ chơi</th><th>Review đầu – cuối</th></tr></thead>
+    <tbody>${r.users.map((u, i) => `
+      <tr data-user="${u.user_id}">
+        <td class="muted">${num((r.page - 1) * r.size + i + 1)}</td>
+        <td><div class="who"><div class="avatar mini" data-avatar="${u.user_id}"></div><b>${u.user_id}</b></div></td>
+        <td class="n">${num(u.products)}</td><td class="n">${num(u.reviews_total)}</td>
+        <td class="n">${num(u.reviews)}</td><td class="n up">${num(u.positive)}</td>
+        <td class="n down">${num(u.reviews - u.positive)}</td>
+        <td class="n">${num(u.hours)}</td>
+        <td class="muted">${u.first_review ? `${esc(u.first_review)} – ${esc(u.last_review)}` : "—"}</td>
+      </tr>`).join("")}</tbody>`;
+  table.querySelectorAll("[data-avatar]").forEach((el) => avatar(el, el.dataset.avatar));
+  table.querySelectorAll("tr[data-user]").forEach((tr) => tr.addEventListener("click", () => {
+    history.pushState(null, "", location.pathname);
+    showView("home");
+    openUser(tr.dataset.user);
+  }));
+}
+
+function renderGames(r) {
+  const table = $("games-table");
+  if (!r.games.length) { table.innerHTML = `<tr><td class="empty">Không có game nào khớp.</td></tr>`; return; }
+  table.innerHTML = `<thead><tr>
+      <th>#</th><th>Game</th><th>app_id</th><th>Phát hành · nền tảng</th><th>Giá</th>
+      <th>Đánh giá store</th><th class="n">Review (dataset)</th><th class="n">👍</th></tr></thead>
+    <tbody>${r.games.map((g, i) => `
+      <tr data-app="${g.app_id}">
+        <td class="muted">${num((r.page - 1) * r.size + i + 1)}</td>
+        <td><div class="game-cell"><div class="thumb-box">${image("capsule", g)}</div>
+          <div><b>${esc(g.title)}</b>${tags(g.tags, 4)}</div></div></td>
+        <td class="muted">${g.app_id}</td>
+        <td class="nowrap">${esc(g.release || "—")}<br><span class="muted">${esc((g.platforms || []).join(", ") || "—")}</span></td>
+        <td>${price(g) || "—"}</td>
+        <td>${esc(g.rating || "—")}${g.positive_ratio != null ? `<br><span class="muted">${g.positive_ratio}% · ${num(g.user_reviews)} review</span>` : ""}</td>
+        <td class="n">${num(g.reviews)}</td>
+        <td class="n up">${g.reviews ? `${Math.round((100 * g.positive) / g.reviews)}%` : "—"}</td>
+      </tr>`).join("")}</tbody>`;
+  table.querySelectorAll("tr[data-app]").forEach((tr) => tr.addEventListener("click", () => openGame(tr.dataset.app)));
+}
+
+async function loadCatalogTags() {
+  try {
+    const { tags: list } = await api("/api/catalog_tags");
+    $("games-tag").innerHTML = `<option value="">Tất cả tag</option>` +
+      list.map((t) => `<option value="${esc(t.tag)}">${esc(t.tag)} (${num(t.games)})</option>`).join("");
+  } catch (err) { toast(err.message); }
 }
 
 /* ---------- game modal ---------- */
@@ -306,6 +415,8 @@ async function openGame(appId) {
           <div><span>Đánh giá trên store</span>${esc(g.rating || "—")}${g.positive_ratio != null ? ` (${g.positive_ratio}% tích cực)` : ""}</div>
           <div><span>Nền tảng</span>${esc((g.platforms || []).join(", ") || "—")}</div>
           <div><span>app_id</span>${g.app_id}</div>
+          ${g.reviews != null ? `
+          <div><span>Review trong dataset</span>${num(g.reviews)} (${num(g.positive)} 👍)</div>` : ""}
         </div>
       </div>`;
     $("modal").classList.remove("hidden");
@@ -330,13 +441,6 @@ async function boot() {
     `<option value="${esc(m.name)}" ${m.name === info.default_model ? "selected" : ""}>${esc(m.name)}</option>`).join("");
   $("k-select").value = String(info.top_k);
   if (![...$("k-select").options].some((o) => o.value === String(info.top_k))) $("k-select").value = "20";
-  $("about-text").innerHTML = `
-    Bundle chứa <b>${info.users_in_bundle.toLocaleString("vi-VN")}</b> user (những user có review tích cực sau cutoff
-    <b>${esc(info.cutoff)}</b>) và chấm điểm trên <b>${info.candidates.toLocaleString("vi-VN")}</b> game phát hành đến cutoff.
-    Các mô hình: ${info.models.map((m) => `<b>${esc(m.name)}</b> (${esc(m.note)})`).join(", ")}.
-    <br>Game user đã review đến cutoff luôn bị loại khỏi gợi ý. Dataset chỉ có review (không có danh sách game sở hữu),
-    nên game user sở hữu nhưng chưa review vẫn có thể xuất hiện. Ảnh game tải từ CDN công khai theo app_id; nếu thiếu ảnh,
-    trang hiển thị ô màu thay thế. User ngoài bundle được gợi ý theo độ phổ biến.`;
   $("user-form").addEventListener("submit", (e) => { e.preventDefault(); openUser($("user-input").value); });
   $("random-btn").addEventListener("click", async () => {
     try {
@@ -346,11 +450,6 @@ async function boot() {
   });
   $("model-select").addEventListener("change", loadRecs);
   $("k-select").addEventListener("change", loadRecs);
-  document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t === tab));
-    state.filter = tab.dataset.filter;
-    renderReviews();
-  }));
   $("modal-close").addEventListener("click", closeModal);
   $("modal").addEventListener("click", (e) => { if (e.target === $("modal")) closeModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
@@ -362,6 +461,17 @@ async function boot() {
   });
   $("onboard-reset").addEventListener("click", () => { state.picks = { games: [], tags: [] }; loadOnboard(); });
   loadTags().then(loadOnboard);
+  ["users", "games"].forEach((view) => {
+    $(`${view}-form`).addEventListener("submit", (e) => { e.preventDefault(); loadList(view, 1); });
+    $(`view-${view}`).querySelectorAll("select, input[type=checkbox]").forEach((el) =>
+      el.addEventListener("change", () => loadList(view, 1)));
+  });
+  let listTyping;
+  $("games-q").addEventListener("input", () => { clearTimeout(listTyping); listTyping = setTimeout(() => loadList("games", 1), 250); });
+  loadCatalogTags();
+  window.addEventListener("hashchange", route);
+  window.addEventListener("popstate", route);
+  route();
   const fromUrl = new URLSearchParams(location.search).get("user");
   if (fromUrl) openUser(fromUrl);
   loadSamples();
